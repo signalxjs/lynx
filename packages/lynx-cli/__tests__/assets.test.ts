@@ -256,7 +256,9 @@ describe('generateIosIcon (dark/tinted variants)', () => {
         // The source is solid red: untouched above the banner, darkened inside it.
         expect(red(10, 10)).toBe(255);
         expect(red(10, 1000)).toBeLessThan(150);
-    });
+        // The badge is the only SVG text rendered here. The first text render
+        // sets up the system fonts, which takes over 5 s on Windows CI.
+    }, 60_000);
 
     it('emits light-only Contents.json and cleans up stale variants when unset', async () => {
         await writePng('l.png');
