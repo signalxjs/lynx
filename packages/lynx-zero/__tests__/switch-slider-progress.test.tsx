@@ -237,6 +237,21 @@ describe('Slider — zero 0.6 projection', () => {
         await act(() => fireEvent.touchEnd(control as never));
     });
 
+    it('a mark is active on the filled span, ends included, and follows the value', async () => {
+        const states = (node: TestNode): unknown[] => allParts(node, 'slider', 'mark').map((m) => m.props['data-state']);
+        const one = signal({ v: 40 });
+        const single = render(<Slider.Root model={() => one.v} marks={[0, 40, 41, 100]} />).container;
+        expect(states(single)).toEqual(['active', 'active', 'inactive', 'inactive']);
+        expect(allParts(single, 'slider', 'mark')[0]!._class).toContain('zx-s-active');
+        conforms(single, 'slider');
+        await act(() => { one.v = 100; });
+        expect(states(single)).toEqual(['active', 'active', 'active', 'active']);
+
+        const range = render(<Slider.Root defaultValue={[25, 70]} marks={[0, 25, 50, 70, 100]} />).container;
+        expect(states(range)).toEqual(['inactive', 'active', 'active', 'active', 'inactive']);
+        conforms(range, 'slider');
+    });
+
     it('forced states (gallery): pressed and focus-visible reach control + thumb; invalid rides the control', () => {
         const { container } = render(
             <ForceStates flags={{ pressed: true, 'focus-visible': true }}>

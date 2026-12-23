@@ -23,9 +23,11 @@ import type { ElementLike, ExpectAnatomyOptions } from '@sigx/zero/testing';
 import { expectAnatomyElements } from '@sigx/zero/testing';
 import type { Anatomy } from '@sigx/zero/contract/core';
 import {
+    DOMAIN_FLAG_PREFIX,
     FLAG_VOCABULARY,
     MOD_ATTR_PREFIX,
     axisClass,
+    domainFlagKey,
     flagClass,
     layoutClass,
     modClass,
@@ -41,7 +43,7 @@ export type { ForcedFlags } from '../contract/axes-context.js';
 export { provideForcedFlags } from '../contract/axes-context.js';
 
 export type ForceStatesProps =
-    /** Flags to force (`{ pressed: true }`, `{ 'focus-visible': true }`, …). `false` forces a flag off. */
+    /** Flags to force (`{ pressed: true }`, `{ 'focus-visible': true }`, …); a domain flag by its key (`{ 'x-unread': true }`). `false` forces a flag off. */
     & Define.Prop<'flags', Readonly<Record<string, boolean>>, true>
     /** Narrow the forcing to these part names (default: every part whose anatomy declares the flag). */
     & Define.Prop<'parts', readonly string[], false>
@@ -283,6 +285,8 @@ export function expectClassGrammar(root: ConformanceNode, anatomy: Anatomy, opti
                 expected.add(axisClass(attr.slice(5), value));
             } else if (attr.startsWith(MOD_ATTR_PREFIX)) {
                 expected.add(modClass(attr.slice(MOD_ATTR_PREFIX.length)));
+            } else if (attr.startsWith(DOMAIN_FLAG_PREFIX)) {
+                expected.add(flagClass(domainFlagKey(attr.slice(DOMAIN_FLAG_PREFIX.length))));
             } else if (attr.startsWith('data-') && FLAGS.has(attr.slice(5))) {
                 expected.add(flagClass(attr.slice(5)));
             }

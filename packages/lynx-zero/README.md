@@ -25,6 +25,10 @@ the runtime those stylesheets target.
   on) and the `data-scope`/`data-part`/`data-state`/flag attributes (they
   render fine and stay the machine-readable anatomy for tests and tooling).
   Deriving both from one input is what keeps them from ever disagreeing.
+  A component with an anatomy of its own passes the flags of its domain
+  (zero's `domainFlags`) as `domainFlags: { unread: true }`; they render
+  `zx-f-x-unread` and `data-x-unread`, the names a recipe's `x-unread` state
+  compiles to.
 - **`partA11y(options)`** — zero's accessibility guarantees projected onto
   lynx's five-prop native surface (`accessibility-element`/`-label`/
   `-trait`/`-status`), stated on the node that owns the tap handler.
@@ -476,7 +480,8 @@ The platform spellings to know:
   A flag lands only on parts whose anatomy declares it (`pressed` on a
   switch's `control`, not its root), as both the `zx-f-*` class and the
   `data-*` attribute, so a forced tree still passes both oracles. `parts`
-  narrows it further, `false` forces a flag off, and a nearer
+  narrows it further, `false` forces a flag off, a domain flag goes by its
+  key (`{ 'x-unread': true }`), and a nearer
   `ForceStates` replaces an outer one — including one nested inside a
   carrier, which keeps that carrier's axes. It rides the axis push-down
   context (`provideVariantAxes` now returns the reader it provides, forced

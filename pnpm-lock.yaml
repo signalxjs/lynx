@@ -40,11 +40,11 @@ catalogs:
       specifier: ^1.1.0
       version: 1.1.0
     '@sigx/zero':
-      specifier: 0.17.0
-      version: 0.17.0
+      specifier: 0.18.0
+      version: 0.18.0
     '@sigx/zero-daisyui':
-      specifier: 0.17.0
-      version: 0.17.0
+      specifier: 0.18.0
+      version: 0.18.0
 
 overrides:
   '@lynx-js/types': ~4.0.0
@@ -1407,7 +1407,7 @@ importers:
         version: link:../lynx-safe-area
       '@sigx/zero':
         specifier: 'catalog:'
-        version: 0.17.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)
+        version: 0.18.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)
     devDependencies:
       '@sigx/lynx-core':
         specifier: workspace:^
@@ -1430,10 +1430,10 @@ importers:
     devDependencies:
       '@sigx/zero':
         specifier: 'catalog:'
-        version: 0.17.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)
+        version: 0.18.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)
       '@sigx/zero-daisyui':
         specifier: 'catalog:'
-        version: 0.17.0(@sigx/zero@0.17.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0))
+        version: 0.18.0(@sigx/zero@0.18.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0))
       culori:
         specifier: ^4.0.2
         version: 4.0.2
@@ -2537,18 +2537,22 @@ packages:
       '@sigx/reactivity': ^1.0.0
       '@sigx/runtime-core': ^1.0.0
 
-  '@sigx/zero-daisyui@0.17.0':
-    resolution: {integrity: sha512-Nct364PqaWEXkaMFPb3/7IdL6Hwc0M9tb8MPQOTpFKQibfqj2nyf0iddfhavy9YqwkP4AQQokBnXnfywehyCgg==}
+  '@sigx/zero-daisyui@0.18.0':
+    resolution: {integrity: sha512-RY1G9LYEq+Gn7dcBMWPfSK51g65TXDkoKAO7c3wYWWjYOUiUbIc3p6NJANftSQWs7Jbi2f4DDiIzy9v3UtI2gA==}
     peerDependencies:
-      '@sigx/zero': ^0.17.0
+      '@sigx/zero': ^0.18.0
+      '@sigx/zero-kit': ^0.18.0
+    peerDependenciesMeta:
+      '@sigx/zero-kit':
+        optional: true
 
-  '@sigx/zero@0.17.0':
-    resolution: {integrity: sha512-rd22UkjpUOgIlKvqROIMuYdFrojBbKVfRq8YTtQBDJEehM13jUheZZgGOqk/MCYm1nNHsdCiDDHojyWmnei6FA==}
+  '@sigx/zero@0.18.0':
+    resolution: {integrity: sha512-YvT2LxUVQ5Sru7GMYN1tn8bTm48vrtn+oZKvlUHyFwz3fJ4iEkFTdTyzRKwNtaFgUv8VKNtZq1UUzV12RapRuw==}
     peerDependencies:
       '@sigx/reactivity': ^1.0.0
       '@sigx/runtime-core': ^1.0.0
       '@sigx/runtime-dom': ^1.0.0
-      sigx: ^1.0.0
+      sigx: ^1.1.0
 
   '@sinclair/typebox@0.34.52':
     resolution: {integrity: sha512-XiMQh7qqVlxZzcVD+kkGMNGMzcTrDMLWI7S4x7z1MkCkbDPrekpZXEUK0eZqZFMuHQg2a2DZOcDIh9o5v3Gonw==}
@@ -5665,11 +5669,11 @@ snapshots:
       '@sigx/terminal-ui': 0.13.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))
       '@sigx/terminal-zero': 0.13.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))
 
-  '@sigx/zero-daisyui@0.17.0(@sigx/zero@0.17.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0))':
+  '@sigx/zero-daisyui@0.18.0(@sigx/zero@0.18.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0))':
     dependencies:
-      '@sigx/zero': 0.17.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)
+      '@sigx/zero': 0.18.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)
 
-  '@sigx/zero@0.17.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)':
+  '@sigx/zero@0.18.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))(sigx@1.1.0)':
     dependencies:
       '@sigx/reactivity': 1.1.0
       '@sigx/runtime-core': 1.1.0(@sigx/reactivity@1.1.0)
