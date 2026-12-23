@@ -2,7 +2,7 @@
 // Codemod: append `.js` extensions to relative import / export specifiers in
 // TypeScript source files, matching upstream `@lynx-js/react`'s convention.
 //
-// Why: tsc/tsgo emit the import specifier verbatim into dist. Without
+// Why: tsc emits the import specifier verbatim into dist. Without
 // extensions, Node's strict ESM resolver rejects the dist with
 // ERR_MODULE_NOT_FOUND. Vite-bundled builds papered over this by
 // rewriting paths at bundle time; now that worklet-shipping packages
