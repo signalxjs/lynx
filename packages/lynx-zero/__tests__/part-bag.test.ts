@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { anatomies } from '@sigx/zero/anatomy';
-import { partA11y, partBag } from '../src/index';
+import { defineAnatomy, partA11y, partBag } from '../src/index';
+import { expectAnatomy, expectClassGrammar } from '../src/testing/index';
 
 const tabs = anatomies.tabs;
 const switchAnatomy = anatomies.switch;
@@ -47,6 +48,44 @@ describe('partBag', () => {
         const bag = partBag(switchAnatomy, 'thumb');
         expect(bag.class).toBe('zx-switch__thumb');
         expect(Object.keys(bag).sort()).toEqual(['class', 'data-part', 'data-scope']);
+    });
+
+    describe('domain flags of an ecosystem part (zero#457)', () => {
+        const row = defineAnatomy('mail-row', {
+            root: { element: 'div', flags: ['pressed'], domainFlags: ['unread', 'has-files'] },
+            subject: { element: 'span', parent: 'root' },
+        });
+        const node = (props: Record<string, unknown>) => ({ props, children: [], parent: null });
+
+        it('stamps the zx-f-x-<name> class and data-x-<name>, presence only', () => {
+            const bag = partBag(row, 'root', {
+                flags: { pressed: true },
+                domainFlags: { unread: true, 'has-files': false },
+            });
+            expect(bag.class).toBe('zx-mail-row__root zx-f-pressed zx-f-x-unread');
+            expect(bag['data-x-unread']).toBe('');
+            expect('data-x-has-files' in bag).toBe(false);
+            expectAnatomy(node(bag), row);
+            expectClassGrammar(node(bag), row);
+        });
+
+        it('forces a declared one on its part only, and a forced value wins', () => {
+            const forced = { flags: { 'x-unread': true, 'x-other': true } };
+            expect(partBag(row, 'root', { forced }).class).toBe('zx-mail-row__root zx-f-x-unread');
+            expect(partBag(row, 'root', { domainFlags: { unread: false }, forced })['data-x-unread']).toBe('');
+            expect(partBag(row, 'root', { domainFlags: { unread: true }, forced: { flags: { 'x-unread': false } } }).class).toBe('zx-mail-row__root');
+            expect(partBag(row, 'subject', { forced }).class).toBe('zx-mail-row__subject');
+        });
+
+        it('rejects a name that is not kebab-case', () => {
+            expect(() => partBag(row, 'root', { domainFlags: { hasFiles: true } })).toThrow(/not a kebab-case identifier/);
+        });
+
+        it('expectClassGrammar holds the class and the attribute together', () => {
+            const bag = partBag(row, 'root', { domainFlags: { unread: true } });
+            expect(() => expectClassGrammar(node({ ...bag, class: 'zx-mail-row__root' }), row)).toThrow(/missing: zx-f-x-unread/);
+            expect(() => expectClassGrammar(node({ ...bag, 'data-x-unread': undefined }), row)).toThrow(/unexpected: zx-f-x-unread/);
+        });
     });
 
     it('rejects unknown parts and lets zero guard axis names', () => {

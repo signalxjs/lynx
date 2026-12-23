@@ -25,6 +25,8 @@ import type { ForcedFlags } from './axes-context.js';
 import {
     axisClass,
     dataAttr,
+    domainFlagAttrs,
+    domainFlagKey,
     flagClass,
     layoutClass,
     modClass,
@@ -55,6 +57,14 @@ export interface PartBagOptions {
      * attribute — matching the presence-only attribute contract.
      */
     flags?: Record<string, boolean | undefined>;
+    /**
+     * Flags of the component's own domain, by the names the part's anatomy
+     * declares as `domainFlags` (a mail row's `unread`): `unread` renders
+     * `zx-f-x-unread` and `data-x-unread`. For ecosystem components; zero's
+     * own parts declare none. They carry no accessibility meaning, so say
+     * the fact in text or in an accessibility label too.
+     */
+    domainFlags?: Record<string, boolean | undefined>;
     /** Contract axes: color/size/variant plus any DS-declared custom axis. */
     axes?: {
         color?: string;
@@ -77,7 +87,8 @@ export interface PartBagOptions {
     class?: string;
     /**
      * Display-forced flags (from `partAxes`, set by `ForceStates`): applied
-     * over `flags` for the flags this part's anatomy declares.
+     * over `flags` for the flags this part's anatomy declares. A domain flag
+     * goes by its key, `x-<name>`.
      */
     forced?: ForcedFlags;
 }
@@ -105,7 +116,12 @@ export function partBag(anatomy: Anatomy, part: string, options: PartBagOptions 
             .filter(([, value]) => value !== undefined),
     );
 
-    const flags = withForcedFlags(options.flags, options.forced, part, spec.flags);
+    const flags = withForcedFlags(
+        options.domainFlags ? { ...options.flags, ...keyedDomainFlags(options.domainFlags) } : options.flags,
+        options.forced,
+        part,
+        spec.domainFlags ? [...(spec.flags ?? []), ...spec.domainFlags.map(domainFlagKey)] : spec.flags,
+    );
 
     const classes: string[] = [partClass(anatomy.scope, part)];
     if (options.state) classes.push(stateClass(options.state));
@@ -142,6 +158,17 @@ export function partBag(anatomy: Anatomy, part: string, options: PartBagOptions 
         if (value !== undefined) bag[`data-${flag}`] = value;
     }
     return bag;
+}
+
+/**
+ * Domain flags under their contract keys (`unread` → `x-unread`). From there
+ * they are flags like any other: `flagClass` and the `data-` prefix give
+ * exactly the class and the attribute the contract names.
+ */
+function keyedDomainFlags(domainFlags: Record<string, boolean | undefined>): Record<string, boolean | undefined> {
+    // For zero's guard: it throws on a name that is not kebab-case.
+    domainFlagAttrs(domainFlags);
+    return Object.fromEntries(Object.entries(domainFlags).map(([name, on]) => [domainFlagKey(name), on]));
 }
 
 /**

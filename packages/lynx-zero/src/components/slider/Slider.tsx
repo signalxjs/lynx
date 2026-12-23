@@ -37,7 +37,8 @@
  *   actually moved, with the model's shape.
  *
  * `hidden-input` is omitted — no forms on lynx, and the anatomy oracle walks
- * rendered parts. Marks are ticks only (no label text on this target).
+ * rendered parts. Marks are ticks only (no label text on this target); one
+ * on the filled span is `active`, the others `inactive` (zero 0.18).
  */
 import type { Define, JSXElement, LayoutChangeEvent } from '@sigx/lynx';
 import { component, compound, signal, useElementLayout, useViewportRect } from '@sigx/lynx';
@@ -264,6 +265,9 @@ const SliderRoot = component<SliderRootProps>(({ props, emit }) => {
         const vals = values();
         const lo = isRange() ? percent(vals[0]!) : 0;
         const hi = percent(vals[vals.length - 1]!);
+        // A mark on the filled span, ends included, is `active`.
+        const markState = (mark: number): string =>
+            mark >= (isRange() ? vals[0]! : min()) && mark <= vals[vals.length - 1]! ? 'active' : 'inactive';
         const rangeStyle: Record<string, string | number> = o === 'vertical'
             ? { position: 'absolute', left: 0, width: '100%', top: `${100 - hi}%`, height: `${hi - lo}%` }
             : { position: 'absolute', left: `${lo}%`, top: 0, bottom: 0, width: `${hi - lo}%` };
@@ -343,7 +347,7 @@ const SliderRoot = component<SliderRootProps>(({ props, emit }) => {
                         {(props.marks ?? []).filter((mark) => Number.isFinite(mark)).map((mark) => (
                             <view
                                 key={mark}
-                                {...partBag(anatomy, 'mark', { flags: { disabled: disabled() }, ...partAxes(axes()), orientation: o })}
+                                {...partBag(anatomy, 'mark', { state: markState(mark), flags: { disabled: disabled() }, ...partAxes(axes()), orientation: o })}
                                 style={{ position: 'absolute', ...at(percent(mark)), ...(o === 'vertical' ? { left: 0 } : {}) }}
                             />
                         ))}

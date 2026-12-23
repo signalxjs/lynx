@@ -40,7 +40,7 @@ export interface VariantAxes {
  * tap. `partBag` applies each flag only to the parts whose anatomy declares
  * it (so `pressed` lands on a switch's control, not its root), optionally
  * narrowed to the named `parts`. A forced value wins over the live one,
- * `false` included.
+ * `false` included. A part's domain flag goes by its key: `x-unread`.
  */
 export interface ForcedFlags {
     flags: Readonly<Record<string, boolean>>;
