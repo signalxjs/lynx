@@ -38,7 +38,49 @@ export type {
 //
 // Mirrors the layering of `sigx` (web meta) and `@sigx/terminal` (terminal meta).
 export * from '@sigx/reactivity';
-export * from '@sigx/runtime-core';
+// By name, not `export *`: core also exports what compilers of server builds call
+// (`jsxTemplate` & co.), which has no use here and could not be removed again
+// before a major. A new core export that lynx apps need is added to this list.
+export {
+    Comment, Defer, Fragment, SigxError, SigxErrorCode, SubscriptionHandler,
+    SupersededError, Text, Utils, __registerComponentPlugin, all,
+    asyncSetupClientError, component, compound, createModel,
+    createModelFromBinding, createTopic, createTopicGroup, defineApp,
+    defineDirective, defineFactory, defineInjectable, defineProvide,
+    errorScope, errorScopeOutsideSetupError, getComponentMeta,
+    getCurrentInstance, guid, invalidateRestored, isComponent, isDirective,
+    isLazyComponent, isModel, isPromise, jsx, jsxDEV, jsxs, lazy,
+    mergeProps, mountTargetNotFoundError, noMountFunctionError, onCreated,
+    onMounted, onUnmounted, onUpdated, peekRestored,
+    provideInvalidInjectableError, provideOutsideSetupError,
+    provideTypeHandlers, registerModelModifier, registerModelProcessor,
+    renderTargetNotFoundError, requiredInjectableNotProvidedError, signal,
+    toSubscriber, useAction, useAppContext, useData, useStream,
+} from '@sigx/runtime-core';
+export type {
+    ActionOptions, AllState, AnyComponentFactory, App, AppConfig,
+    AppContext, AppLifecycleHooks, AsyncAction, AsyncActionBase,
+    AsyncErrored, AsyncFetcherContext, AsyncIdle, AsyncOptions,
+    AsyncPending, AsyncReady, AsyncRefreshing, AsyncState, AsyncStateBase,
+    AsyncStateName, CombinedOf, ComponentAttributeExtensions,
+    ComponentAttributes, ComponentFactory, ComponentOptions,
+    ComponentPlugin, ComponentRef, ComponentSetupContext,
+    CreateTopicOptions, DeferProps, Define, DefineInjectableOptions,
+    DefineRequiredInjectableOptions, DirectiveBinding, DirectiveDefinition,
+    DirectiveDefinitionExtensions, EmitFn, ErrorArmContext,
+    ErrorScopeOptions, EventDefinition, Exposed, FactoryFunction, Falsy,
+    Fetcher, InjectableFunction, JSXChild, JSXChildren, JSXElement, JSXText,
+    KeyTuple, KeyValue, LazyComponentFactory, Lifetime, MatchArms,
+    MergeSource, Model, ModelBinding, ModelBindingTuple,
+    ModelModifierContext, ModelModifierDef, ModelModifierTiming,
+    ModelModifiers, ModelProcessor, MountContext, MountFn, PlatformElement,
+    PlatformTypes, Plugin, PluginInstallFn, PropsAccessor, PropsOf,
+    PropsWithDefaults, Providable, Ref, RefOf, ResolvedDirective, RunResult,
+    RunWithContextOptions, SetupContext, SetupFactoryContext, SetupFn,
+    SlotContent, SlotsObject, SlotsOf, Subscription, TimingModelModifiers,
+    ToggleModelModifiers, Topic, UnmountFn, VNode, ValueModelModifiers,
+    ValuePresence, ViewFn,
+} from '@sigx/runtime-core';
 export * from '@sigx/lynx-runtime';
 
 // Logging — re-export just the leveled/namespaced logger from @sigx/lynx-core
