@@ -9,31 +9,59 @@ template: |
 
 categories:
   - title: '🚀 Features'
-    labels:
-      - 'feature'
-      - 'enhancement'
+    when:
+      labels:
+        - 'feature'
+        - 'enhancement'
   - title: '🐛 Bug Fixes'
-    labels:
-      - 'fix'
-      - 'bug'
+    when:
+      labels:
+        - 'fix'
+        - 'bug'
   - title: '🧰 Maintenance'
-    labels:
-      - 'chore'
-      - 'dependencies'
-      - 'refactor'
+    when:
+      labels:
+        - 'chore'
+        - 'dependencies'
+        - 'refactor'
   - title: '📚 Documentation'
-    labels:
-      - 'docs'
+    when:
+      labels:
+        - 'docs'
   - title: '🧪 Tests'
-    labels:
-      - 'test'
-      - 'tests'
+    when:
+      labels:
+        - 'test'
+        - 'tests'
   - title: '⚡ Performance'
-    labels:
-      - 'performance'
-      - 'perf'
+    when:
+      labels:
+        - 'performance'
+        - 'perf'
+  # Version bump. These render no section; the highest match across all PRs wins.
+  # Only labels the autolabeler (or we) set count here. Never add 'major',
+  # 'minor' or 'patch': dependabot puts those on its PRs for the bump of the
+  # dependency, which says nothing about the version of this package.
+  - type: 'version-resolver'
+    semver-increment: 'major'
+    when:
+      labels:
+        - 'breaking'
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      labels:
+        - 'feature'
+        - 'enhancement'
+  # No `when`: everything else is a patch.
+  - type: 'version-resolver'
+    semver-increment: 'patch'
 
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+# Only pull requests are listed. Turning this on would also list commits that
+# were pushed without one.
+include-commits: false
+
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) @$CHANGE_AUTHOR'
 change-title-escapes: '\<*_&'
 
 # Surface the package scope from Conventional-Commit-style PR titles so the
@@ -80,6 +108,8 @@ autolabeler:
   - label: 'chore'
     title:
       - '/^chore(\(.+\))?:/i'
+      - '/^ci(\(.+\))?:/i'
+      - '/^build(\(.+\))?:/i'
   - label: 'refactor'
     title:
       - '/^refactor(\(.+\))?:/i'
