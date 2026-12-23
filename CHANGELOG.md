@@ -11,6 +11,7 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 ### Changed
 
 - **SignalX core 1.1.** The lynx packages that bring core (`@sigx/lynx`, `-runtime`, `-core`, `-appearance`, `-safe-area`, `-testing`) depend on core `^1.1.0`, whose `SlotContent` type the declarations of the component packages name. `@sigx/lynx` now lists what it re-exports from `@sigx/runtime-core` by name. That includes everything it exported before and leaves out core 1.1's `jsxTemplate` functions, which only compilers of server builds use.
+- **The Tailwind presets need Tailwind 3** ([#1350](https://github.com/signalxjs/lynx/issues/1350)). `@sigx/lynx-daisyui`, `@sigx/lynx-heroui` and `@sigx/lynx-zero-legacy` listed Tailwind 4 as a peer too, but it does not work in a Lynx app: `@lynx-js/tailwind-preset` fails to load with it, and without that preset the Lynx encoder drops the `:root` rule that holds Tailwind 4's `--spacing` and colours, so `p-4` or `bg-red-500` have no value. The peer is now `^3.0.0`. If your app has Tailwind 4 installed next to one of these packages, go back to `tailwindcss@3`, or npm reports a peer conflict.
 - **Dependency refresh.** `@sigx/lynx-cli` now depends on `sharp` 0.35, `esbuild` 0.28.2 and `ws` 8.23, and `@sigx/lynx-plugin` on `ws` 8.23. sharp 0.35 no longer has an install script: on a platform without a prebuilt binary, use its WebAssembly build or build it from source. The packages are now built with TypeScript 7.
 
 ## [0.35.0] - 2026-10-07
