@@ -20,7 +20,7 @@ docs/dist/
 !scripts/*.js
 
 # Source-authored .d.ts (ambient declarations / shims) live alongside
-# tsgo-emitted .d.ts files — keep these tracked.
+# tsc-emitted .d.ts files — keep these tracked.
 !packages/*/src/shims.d.ts
 !packages/lynx/src/client.d.ts
 !packages/lynx-daisyui/src/styles/index.css.d.ts

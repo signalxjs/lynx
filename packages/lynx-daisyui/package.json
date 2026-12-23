@@ -56,8 +56,8 @@
         "LICENSE"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo && node ../../scripts/copy-assets.mjs src/styles dist/styles && node ../../scripts/gen-theme-css.mjs dist/theme/builtins.js DAISY_BUILTIN_THEMES dist/styles/themes/builtins.generated.css",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc && node ../../scripts/copy-assets.mjs src/styles dist/styles && node ../../scripts/gen-theme-css.mjs dist/theme/builtins.js DAISY_BUILTIN_THEMES dist/styles/themes/builtins.generated.css",
+        "dev": "tsc --watch",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -94,9 +94,8 @@
         "@sigx/lynx-emoji": "workspace:^",
         "@sigx/lynx-markdown": "workspace:^",
         "@sigx/lynx-navigation": "workspace:^",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
         "tailwindcss": "^4.0.0",
-        "typescript": "^6.0.3",
+        "typescript": "^7.0.2",
         "@sigx/lynx-sheet": "workspace:^"
     },
     "publishConfig": {

@@ -37,8 +37,8 @@
         "dist"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc",
+        "dev": "tsc --watch",
         "test": "vitest run",
         "clean": "node ../../scripts/clean.mjs dist .turbo"
     },
@@ -73,9 +73,8 @@
     },
     "devDependencies": {
         "@lynx-js/types": "catalog:",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "typescript": "^6.0.3",
-        "vitest": "^4.1.7"
+        "typescript": "^7.0.2",
+        "vitest": "^4.1.12"
     },
     "publishConfig": {
         "access": "public"

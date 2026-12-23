@@ -17,8 +17,8 @@
         "dist"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && node build.mjs && tsgo",
-        "prepublishOnly": "node ../../scripts/clean.mjs dist && node build.mjs && tsgo",
+        "build": "node ../../scripts/clean.mjs dist && node build.mjs && tsc",
+        "prepublishOnly": "node ../../scripts/clean.mjs dist && node build.mjs && tsc",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -28,9 +28,8 @@
     "devDependencies": {
         "@sigx/zero": "catalog:",
         "@sigx/zero-daisyui": "catalog:",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "culori": "^4.0.1",
-        "typescript": "^6.0.3"
+        "culori": "^4.0.2",
+        "typescript": "^7.0.2"
     },
     "publishConfig": {
         "access": "public"

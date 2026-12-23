@@ -31,8 +31,8 @@
         "LICENSE"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc",
+        "dev": "tsc --watch",
         "test": "vitest run",
         "clean": "node ../../scripts/clean.mjs dist .turbo"
     },
@@ -42,9 +42,8 @@
     "devDependencies": {
         "@sigx/lynx": "workspace:^",
         "@sigx/lynx-testing": "workspace:^",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "happy-dom": "^20.11.1",
-        "typescript": "^6.0.3"
+        "happy-dom": "^20.14.6",
+        "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
     "license": "MIT",

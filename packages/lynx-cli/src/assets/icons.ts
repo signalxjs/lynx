@@ -77,7 +77,7 @@ function badgeSvg(label: string, px: number, safe: boolean): string {
 }
 
 /** Composite the variant badge banner over a square icon buffer. */
-async function withBadge(baseBuf: Buffer, label: string, px: number, safe = false): Promise<Buffer> {
+async function withBadge(baseBuf: Buffer, label: string, px: number, safe = false): Promise<Buffer<ArrayBuffer>> {
     const overlay = Buffer.from(badgeSvg(label, px, safe));
     return sharp(baseBuf).composite([{ input: overlay, top: 0, left: 0 }]).png().toBuffer();
 }

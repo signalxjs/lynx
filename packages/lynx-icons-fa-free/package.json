@@ -25,8 +25,8 @@
         "LICENSE"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc",
+        "dev": "tsc --watch",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -53,9 +53,8 @@
         "@fortawesome/free-solid-svg-icons": "^6.7.2",
         "@sigx/lynx": "workspace:^",
         "@sigx/lynx-icons": "workspace:^",
-        "@types/node": "^25.9.1",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "typescript": "^6.0.3"
+        "@types/node": "^26.6.12",
+        "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
     "license": "MIT",

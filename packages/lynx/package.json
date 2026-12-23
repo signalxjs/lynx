@@ -47,8 +47,8 @@
         "signalx-module.json"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo && node ../../scripts/copy-assets.mjs src/client.d.ts dist/client.d.ts",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc && node ../../scripts/copy-assets.mjs src/client.d.ts dist/client.d.ts",
+        "dev": "tsc --watch",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -61,8 +61,7 @@
         "@sigx/runtime-core": "catalog:"
     },
     "devDependencies": {
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "typescript": "^6.0.3"
+        "typescript": "^7.0.2"
     },
     "publishConfig": {
         "access": "public"

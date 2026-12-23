@@ -32,7 +32,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, w
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+// TypeScript 7 no longer ships the JS compiler API this audit parses with.
+import ts from 'typescript-6';
 import { describe, expect, it } from 'vitest';
 import workletLoader from '../src/loaders/worklet-loader';
 

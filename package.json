@@ -17,7 +17,7 @@
         "build": "pnpm -r run build",
         "test": "vitest run",
         "test:watch": "vitest",
-        "typecheck": "tsgo --noEmit && pnpm --filter \"./examples/*\" run typecheck",
+        "typecheck": "tsc --noEmit && pnpm --filter \"./examples/*\" run typecheck",
         "lint": "oxlint packages",
         "lint:fix": "oxlint --fix packages",
         "clean": "rm -rf packages/*/dist packages/*/node_modules node_modules pnpm-lock.yaml",
@@ -34,12 +34,11 @@
         "wt": "node scripts/worktree.mjs"
     },
     "devDependencies": {
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "@vitest/coverage-v8": "^4.1.7",
-        "oxlint": "^1.66.0",
-        "typescript": "^6.0.3",
-        "vite": "^8.0.14",
-        "vitest": "^4.1.7"
+        "@vitest/coverage-v8": "^4.1.12",
+        "oxlint": "^1.99.0",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.5",
+        "vitest": "^4.1.12"
     },
     "keywords": [
         "SignalX",

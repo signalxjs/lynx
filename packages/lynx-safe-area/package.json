@@ -21,9 +21,9 @@
         "signalx-module.json"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo",
-        "dev": "tsgo --watch",
-        "prepublishOnly": "node ../../scripts/clean.mjs dist && tsgo",
+        "build": "node ../../scripts/clean.mjs dist && tsc",
+        "dev": "tsc --watch",
+        "prepublishOnly": "node ../../scripts/clean.mjs dist && tsc",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -47,8 +47,7 @@
         "@sigx/lynx-plugin": "workspace:^",
         "@sigx/lynx-runtime-main": "workspace:^",
         "@sigx/lynx-testing": "workspace:^",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "typescript": "^6.0.3"
+        "typescript": "^7.0.2"
     },
     "repository": {
         "type": "git",

@@ -66,8 +66,8 @@
         "@sigx/lynx-zero-legacy": "workspace:^",
         "@sigx/reactivity": "catalog:",
         "@sigx/runtime-core": "catalog:",
-        "lucide": "^1.16.0",
-        "zod": "^4.4.3"
+        "lucide": "^1.95.0",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@lynx-js/css-extract-webpack-plugin": "catalog:",
@@ -82,8 +82,8 @@
         "@sigx/lynx-cli": "workspace:^",
         "@sigx/lynx-dev-client": "workspace:^",
         "@sigx/lynx-plugin": "workspace:^",
-        "autoprefixer": "^10.4.0",
-        "postcss": "^8.5.15",
+        "autoprefixer": "^10.7.1",
+        "postcss": "^8.5.35",
         "tailwindcss": "^3.4.0",
         "typescript": "^6.0.3"
     }

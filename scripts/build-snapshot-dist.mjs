@@ -36,7 +36,7 @@
 //
 // Usage (from a package dir, after clean):
 //   node ../../scripts/build-snapshot-dist.mjs
-// then `tsgo --emitDeclarationOnly` for the .d.ts surface.
+// then `tsc --emitDeclarationOnly` for the .d.ts surface.
 
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
