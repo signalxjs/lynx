@@ -3,9 +3,9 @@
  *
  * A cold deep link routes from `useLinkingNav`'s onMounted, which runs inside
  * the root provider's first render, and the routed screen pins its theme
- * there (`useScreenTheme` on focus). The reactive core drops a notification
+ * there (`useScreenTheme` on focus). Core before 1.1 dropped a notification
  * to an effect that is still running, so the host kept the theme it mounted
- * with. The provider re-renders on mount when its state moved on.
+ * with (signalxjs/core#739).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { component, onMounted } from '@sigx/lynx';

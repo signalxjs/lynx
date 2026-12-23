@@ -309,9 +309,9 @@ describe('ThemeProvider — a theme set while the provider is still mounting (#1
 
   // A cold deep link routes from `useLinkingNav`'s onMounted, which runs
   // inside the root provider's first render. The routed screen pins the
-  // theme there (`useScreenTheme`), and the reactive core drops a
+  // theme there (`useScreenTheme`), and core before 1.1 dropped a
   // notification to an effect that is still running, so the host kept the
-  // theme it mounted with.
+  // theme it mounted with (signalxjs/core#739).
   it('a descendant pinning the theme in onMounted re-renders the host', () => {
     const Pin = component(() => {
       onMounted(() => themeController.set('tpm-dark'));
