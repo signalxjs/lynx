@@ -75,26 +75,6 @@ replacers:
   - search: '/^- (feat|fix|chore|docs|refactor|test|perf|build|ci|style)!?:\s*/gim'
     replace: '- '
 
-version-resolver:
-  major:
-    labels:
-      - 'major'
-      - 'breaking'
-  minor:
-    labels:
-      - 'minor'
-      - 'feature'
-      - 'enhancement'
-  patch:
-    labels:
-      - 'patch'
-      - 'fix'
-      - 'bug'
-      - 'chore'
-      - 'dependencies'
-      - 'docs'
-  default: patch
-
 autolabeler:
   - label: 'fix'
     title:
