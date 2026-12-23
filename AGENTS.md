@@ -26,7 +26,7 @@ thread), a CLI/build plugin, gestures, motion, navigation, UI components and
 30+ native modules. 57 workspace packages under `packages/`, published to npm
 under the `@sigx` scope as `@sigx/lynx-*`, all **lockstep-versioned** (every
 publishable package shares one version). Tech stack: TypeScript (strict),
-tsgo, Vitest, oxlint.
+tsc, Vitest, oxlint.
 
 **This file is the workflow guide. [`CONVENTIONS.md`](./CONVENTIONS.md) is the
 product contract** — the API conventions every `@sigx/lynx-*` package follows,
@@ -165,13 +165,13 @@ flow below is required.)
 
 ```bash
 pnpm install
-pnpm build         # all packages, recursively (tsgo + asset copy per package)
+pnpm build         # all packages, recursively (tsc + asset copy per package)
 pnpm test          # vitest run
 pnpm test -- packages/lynx-gestures   # single test file/dir (substring match)
 pnpm test -- -t "name of test"        # single test by name (vitest -t)
 pnpm test:watch
 pnpm test:coverage
-pnpm typecheck     # tsgo --noEmit + examples typecheck
+pnpm typecheck     # tsc --noEmit + examples typecheck
 pnpm lint          # oxlint packages
 pnpm lint:fix
 pnpm version:check # enforce lockstep versions across publishable packages

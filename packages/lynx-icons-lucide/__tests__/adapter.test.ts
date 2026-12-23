@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { createRequire } from 'node:module';
+import { afterEach, describe, it, expect } from 'vitest';
 import adapter from '../src/index.js';
 
 describe('@sigx/lynx-icons-lucide adapter', () => {
@@ -38,6 +39,12 @@ describe('@sigx/lynx-icons-lucide adapter', () => {
     // `hash` painted nothing at all and `smile` lost its eyes (#811). All
     // three convert losslessly to <path>, which does paint.
     describe('primitives Lynx cannot paint are emitted as <path>', () => {
+        // Lucide keeps redrawing its icons as plain paths (no polygon is left
+        // in 1.95), so these two shapes use fixture icons added to the same
+        // CommonJS module object the adapter reads.
+        const lucide = createRequire(import.meta.url)('lucide') as Record<string, unknown>;
+        afterEach(() => { delete lucide.TestShape; });
+
         it('converts <line> (hash is four lines and nothing else)', () => {
             const svg = adapter.getGlyph('', 'hash')?.svg ?? '';
             expect(svg).not.toContain('<line ');
@@ -52,16 +59,16 @@ describe('@sigx/lynx-icons-lucide adapter', () => {
         });
 
         it('converts <polyline> to an open path', () => {
-            // album = rect + polyline "11 3 11 11 14 8 17 11 17 3"
-            const svg = adapter.getGlyph('', 'album')?.svg ?? '';
+            lucide.TestShape = [['polyline', { points: '11 3 11 11 14 8 17 11 17 3' }]];
+            const svg = adapter.getGlyph('', 'test-shape')?.svg ?? '';
             expect(svg).not.toContain('<polyline ');
             expect(svg).toContain('d="M11 3L11 11L14 8L17 11L17 3"');
             expect(svg).not.toContain('Z"');
         });
 
         it('converts <polygon> to a CLOSED path', () => {
-            // navigation = polygon "3 11 22 2 13 21 11 13 3 11"
-            const svg = adapter.getGlyph('', 'navigation')?.svg ?? '';
+            lucide.TestShape = [['polygon', { points: '3 11 22 2 13 21 11 13 3 11' }]];
+            const svg = adapter.getGlyph('', 'test-shape')?.svg ?? '';
             expect(svg).not.toContain('<polygon ');
             expect(svg).toContain('d="M3 11L22 2L13 21L11 13L3 11Z"');
         });

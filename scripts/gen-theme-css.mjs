@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Emit a design system's built-in theme palettes as real CSS rules.
 //
-// Usage (from a package dir, after tsgo + copy-assets):
+// Usage (from a package dir, after tsc + copy-assets):
 //   node ../../scripts/gen-theme-css.mjs <themesModule> <exportName> <out.css>
 //
 // Why this exists (#985): a palette declared in a *stylesheet* is resolved by

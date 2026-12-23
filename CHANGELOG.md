@@ -8,6 +8,10 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 - **`@sigx/lynx-plugin`: `workletScopes` option** ([#1343](https://github.com/signalxjs/lynx/issues/1343)). The main-thread loader followed only relative and `@sigx/*` imports, so worklets in a workspace package under another scope (for example `@acme/mobile` wrapping `@sigx/lynx-zero` components) were never registered on the main thread, and the build failed the worklet guard. `pluginSigxLynx({ workletScopes: ['@acme'] })` makes the main-thread bundle follow imports under those scopes too. An entry that isn't a valid npm scope fails the build.
 
+### Changed
+
+- **Dependency refresh.** `@sigx/lynx-cli` now depends on `sharp` 0.35, `esbuild` 0.28.2 and `ws` 8.23, and `@sigx/lynx-plugin` on `ws` 8.23. sharp 0.35 no longer has an install script: on a platform without a prebuilt binary, use its WebAssembly build or build it from source. The packages are now built with TypeScript 7.
+
 ## [0.35.0] - 2026-10-07
 
 ### Added

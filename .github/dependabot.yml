@@ -16,9 +16,23 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # The release rollout moves these (`pnpm sync:core`, sibling pins by hand).
+      - dependency-name: "sigx"
+      - dependency-name: "@sigx/*"
+      # Replaced by `typescript` 7.
+      - dependency-name: "@typescript/native-preview"
+      # Majors move across all sigx repos together.
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]

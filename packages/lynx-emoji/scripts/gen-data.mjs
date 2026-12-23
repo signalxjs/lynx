@@ -3,15 +3,15 @@
 //
 // The output is committed: `pnpm typecheck` / `pnpm build` must work from a
 // fresh checkout without a pre-build generation step (the daisyui theme-css
-// generator can emit into `dist/` because tsgo doesn't need its output; this
-// one is tsgo *input*, so it lives in `src/`). Regenerate manually with
+// generator can emit into `dist/` because tsc doesn't need its output; this
+// one is tsc *input*, so it lives in `src/`). Regenerate manually with
 // `pnpm -F @sigx/lynx-emoji gen:data` after bumping emojibase-data or
 // editing LOCALES, and commit the result. Deterministic for a given
 // emojibase-data version.
 //
 // Each emitted module wraps the payload in `JSON.parse('…')` — a single
 // string literal parses faster than an equivalent object literal in every
-// JS engine, keeps tsgo from type-walking ~1900 object expressions, and
+// JS engine, keeps tsc from type-walking ~1900 object expressions, and
 // shrinks the emitted .js.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';

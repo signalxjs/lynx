@@ -29,8 +29,8 @@
         "signalx-module.json"
     ],
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc",
+        "dev": "tsc --watch",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -38,8 +38,7 @@
         "@sigx/lynx-websocket": "workspace:^"
     },
     "devDependencies": {
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "typescript": "^6.0.3"
+        "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
     "license": "MIT",

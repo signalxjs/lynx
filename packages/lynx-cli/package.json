@@ -29,8 +29,8 @@
         "node": ">=22"
     },
     "scripts": {
-        "build": "node ../../scripts/clean.mjs dist && tsgo",
-        "dev": "tsgo --watch",
+        "build": "node ../../scripts/clean.mjs dist && tsc",
+        "dev": "tsc --watch",
         "clean": "node ../../scripts/clean.mjs dist .turbo",
         "test": "vitest run"
     },
@@ -41,15 +41,14 @@
         "@sigx/lynx-updates-publisher": "workspace:^",
         "@sigx/lynx-web-host": "workspace:^",
         "@sigx/terminal": "^0.13.0",
-        "esbuild": "^0.28.0",
-        "sharp": "^0.34.0",
-        "ws": "^8.20.1"
+        "esbuild": "^0.28.2",
+        "sharp": "^0.35.6",
+        "ws": "^8.23.4"
     },
     "devDependencies": {
-        "@types/node": "^25.9.1",
-        "@types/ws": "^8.18.1",
-        "@typescript/native-preview": "7.0.0-dev.20260521.1",
-        "typescript": "^6.0.3"
+        "@types/node": "^26.6.12",
+        "@types/ws": "^8.18.2",
+        "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
     "license": "MIT",

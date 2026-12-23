@@ -32,19 +32,10 @@ jobs:
   align:
     runs-on: ubuntu-latest
     steps:
-      # Pinned to v5 ON PURPOSE — do NOT "align" this with whatever checkout version
-      # the repo's other workflows use. This is the only workflow here that runs
-      # peter-evans/create-pull-request, and v5 is the last version compatible with it.
-      # checkout v6 moved credential storage to git's `includeIf`, which
-      # create-pull-request (below) does not detect, so it configures a SECOND auth
-      # header and every git remote call dies with
-      #   remote: Duplicate header: "Authorization"  ->  HTTP 400
-      # before the action ever looks at the diff. peter-evans/create-pull-request#4272
-      # is open against checkout v6+ and reports it unfixed in create-pull-request v7
-      # and v8 as of 2026-07, so bumping the PR action is not the way out.
-      - uses: actions/checkout@v5
+      # checkout v7 + create-pull-request v8 verified to create and update a PR (signalxjs/repo-template#40).
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -91,7 +82,7 @@ jobs:
       - run: pnpm verify:catalog
 
       - name: Open / update alignment PR
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/align-with-core
           commit-message: "chore: align with core ${{ steps.target.outputs.minor }}"
