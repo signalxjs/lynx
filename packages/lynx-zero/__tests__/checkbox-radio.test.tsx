@@ -268,6 +268,29 @@ describe('CheckboxGroup', () => {
         conforms(container, 'checkbox');
     });
 
+    it('a box that joins or leaves the group changes what the parent box derives', async () => {
+        const store = signal({ v: ['ham'] as string[] });
+        const shown = signal({ olives: false });
+        const Group = component(() => () => (
+            <CheckboxGroup.Root model={() => store.v}>
+                <Checkbox.Root parent>All</Checkbox.Root>
+                <Checkbox.Root value="ham">Ham</Checkbox.Root>
+                {shown.olives ? <Checkbox.Root value="olives">Olives</Checkbox.Root> : null}
+            </CheckboxGroup.Root>
+        ));
+        const { container } = render(<Group />);
+        await settle();
+        expect(states(container, 'checkbox', 'root')).toEqual(['checked', 'checked']);
+
+        await act(() => { shown.olives = true; });
+        await settle();
+        expect(states(container, 'checkbox', 'root')).toEqual(['indeterminate', 'checked', 'unchecked']);
+
+        await act(() => { shown.olives = false; });
+        await settle();
+        expect(states(container, 'checkbox', 'root')).toEqual(['checked', 'checked']);
+    });
+
     it('the parent box reports its own state through checkedChange', async () => {
         const parent: boolean[] = [];
         const { container } = render(<Toppings parentChange={(v) => parent.push(v)} />);
