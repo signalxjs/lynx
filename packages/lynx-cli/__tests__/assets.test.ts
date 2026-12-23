@@ -244,6 +244,20 @@ describe('generateIosIcon (dark/tinted variants)', () => {
         expect(meta.channels).toBe(3);
     });
 
+    it('composites the variant badge banner over the bottom of the icon', async () => {
+        await writePng('icon.png');
+        const cfg = { ...BASE_CONFIG, ios: { ...BASE_CONFIG.ios, icon: 'icon.png' } };
+        const config = { ...resolveConfig(cfg), iconBadge: 'DEV' };
+        await generateIosIcon(testDir, config, resolveAssets(cfg, testDir).ios);
+        const file = join(appIconDir(), 'AppIcon-1024.png');
+        const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+        expect([info.width, info.height]).toEqual([1024, 1024]);
+        const red = (x: number, y: number) => data[(y * info.width + x) * info.channels]!;
+        // The source is solid red: untouched above the banner, darkened inside it.
+        expect(red(10, 10)).toBe(255);
+        expect(red(10, 1000)).toBeLessThan(150);
+    });
+
     it('emits light-only Contents.json and cleans up stale variants when unset', async () => {
         await writePng('l.png');
         await writePng('d.png');
