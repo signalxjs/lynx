@@ -3,11 +3,10 @@ name: Release drafter
 on:
   push:
     branches: [main]
-  # pull_request_target (not pull_request) so the token can label PRs from
-  # forks too. Safe ONLY because the autolabel job never checks out or runs PR
-  # code — the drafter config is read from the base branch via the API. Never
-  # add a checkout of PR code to this workflow.
-  pull_request_target:
+  # pull_request, not pull_request_target: GitHub blocks the latter by default
+  # in public repositories. The config is read from the PR's merge ref, so a PR
+  # that changes the autolabeler rules is labelled by its own version of them.
+  pull_request:
     types: [opened, reopened, synchronize, edited]
     branches: [main]
 
@@ -22,7 +21,7 @@ jobs:
       contents: write
       pull-requests: read
     steps:
-      - uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+      - uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
         with:
           config-name: release-drafter.yml
         env:
@@ -31,14 +30,19 @@ jobs:
   # v7 split the autolabeler out of the main action — without this job PRs get
   # no labels, which silently drops the category sections from release notes
   # and pins the version-resolver to the default patch bump.
+  # Skipped for PRs from forks: their token is read-only whatever `permissions`
+  # says, so a maintainer labels those by hand. Dependabot's token is read-only
+  # by default too, but there `permissions` does raise it.
   autolabel:
-    if: github.event_name == 'pull_request_target'
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - uses: release-drafter/release-drafter/autolabeler@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+      - uses: release-drafter/release-drafter/autolabeler@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
         with:
           config-name: release-drafter.yml
         env:
