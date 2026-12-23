@@ -4,6 +4,15 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-23
+
+### Check when upgrading
+
+- **Tailwind 4 next to `@sigx/lynx-daisyui`, `@sigx/lynx-heroui` or `@sigx/lynx-zero-legacy`**: go back to `tailwindcss@3`, or npm reports a peer conflict. Version 4 never worked in a Lynx app.
+- **SignalX core pinned to 1.0 in your app**: allow 1.1. The Lynx packages now depend on `^1.1.0`, and an app needs a single copy of core.
+- **`@sigx/lynx-cli` on a platform without a prebuilt `sharp` binary**: sharp 0.35 no longer builds itself on install. Use its WebAssembly build or build it from source.
+- **Your own CSS that relied on the daisyUI skin's table setting `text-align`**: set it yourself. A column's `align` works as before.
+
 ### Added
 
 - **`@sigx/lynx-zero`: domain flags** ([#1329](https://github.com/signalxjs/lynx/issues/1329)). A component with its own anatomy can declare flags of its domain, for example `domainFlags: ['unread']` on a mail row. `partBag(anatomy, part, { domainFlags: { unread: true } })` stamps the `zx-f-x-unread` class and `data-x-unread`, which is what zero-kit compiles a recipe's `x-unread` state to. `ForceStates` forces one by its key (`{ 'x-unread': true }`), and `expectClassGrammar` checks it. Also exported from zero's contract: `DOMAIN_FLAG_PREFIX`, `domainFlagKey` and `domainFlagAttrs`.
