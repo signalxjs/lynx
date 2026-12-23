@@ -84,7 +84,7 @@ jobs:
         run: pnpm exec sigx prebuild --ios --embed-bundle
 
       - name: Cache CocoaPods
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/Library/Caches/CocoaPods
@@ -129,13 +129,13 @@ jobs:
           echo "### iOS" >> "$GITHUB_STEP_SUMMARY"
           echo "Unsigned \`$APP-unsigned.ipa\`: $(du -h "$APP-unsigned.ipa" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: showcase-ios-unsigned-ipa
           path: ${{ env.APP_DIR }}/build/showcase-unsigned.ipa
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: showcase-ios-xcodebuild-log
@@ -157,12 +157,15 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # v6 defaults to a commercial caching library; keep the open-source one.
+          cache-provider: basic
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -184,7 +187,7 @@ jobs:
           echo "### Android" >> "$GITHUB_STEP_SUMMARY"
           echo "\`$(basename "$apk")\` (debug-keystore signed): $(du -h "$apk" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: showcase-android-apk
           path: ${{ env.APP_DIR }}/android/app/build/outputs/apk/release/*.apk

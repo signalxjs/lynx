@@ -22,6 +22,10 @@ updates:
       - dependency-name: "@sigx/*"
       # Replaced by `typescript` 7.
       - dependency-name: "@typescript/native-preview"
+      # The Lynx toolchain moves as one set, by hand, with a device check
+      # (#1101). rspeedy pins the @rsbuild/core version.
+      - dependency-name: "@lynx-js/*"
+      - dependency-name: "@rsbuild/core"
       # Majors move across all sigx repos together.
       - dependency-name: "vitest"
         update-types: ["version-update:semver-major"]
