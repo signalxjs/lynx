@@ -567,8 +567,8 @@ importers:
         specifier: workspace:^
         version: link:../lynx-sheet
       tailwindcss:
-        specifier: ^4.0.0
-        version: 4.3.0
+        specifier: ^3.4.0
+        version: 3.4.19
       typescript:
         specifier: ^7.0.2
         version: 7.1.2
@@ -719,8 +719,8 @@ importers:
         specifier: workspace:^
         version: link:../lynx-testing
       tailwindcss:
-        specifier: ^4.0.0
-        version: 4.3.0
+        specifier: ^3.4.0
+        version: 3.4.19
       typescript:
         specifier: ^7.0.2
         version: 7.1.2
@@ -1466,8 +1466,8 @@ importers:
         specifier: workspace:^
         version: link:../lynx-testing
       tailwindcss:
-        specifier: ^4.0.0
-        version: 4.3.0
+        specifier: ^3.4.0
+        version: 3.4.19
       typescript:
         specifier: ^7.0.2
         version: 7.1.2
@@ -4341,9 +4341,6 @@ packages:
     engines: {node: '>=14.0.0'}
     hasBin: true
 
-  tailwindcss@4.3.0:
-    resolution: {integrity: sha512-y6nxMGB1nMW9R6k96e5gdIFzcfL/gTJRNaqGes1YvkLnPVXzWgbqFF2yLC0T8G774n24cx3Pe8XrKoniCOAH+Q==}
-
   tapable@2.3.3:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
@@ -6825,7 +6822,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       graceful-fs: 4.2.11
-      picomatch: 4.0.4
+      picomatch: 4.0.7
 
   jest-worker@27.5.1:
     dependencies:
@@ -7567,7 +7564,7 @@ snapshots:
       lines-and-columns: 1.2.4
       mz: 2.7.0
       pirates: 4.0.7
-      tinyglobby: 0.2.16
+      tinyglobby: 0.2.17
       ts-interface-checker: 0.1.13
 
   supports-color@7.2.0:
@@ -7617,8 +7614,6 @@ snapshots:
     transitivePeerDependencies:
       - tsx
       - yaml
-
-  tailwindcss@4.3.0: {}
 
   tapable@2.3.3: {}
 
