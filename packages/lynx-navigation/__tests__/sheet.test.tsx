@@ -15,7 +15,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { component } from '@sigx/lynx';
-import { render, act, TestNode } from '@sigx/lynx-testing';
+import { render, act, waitForUpdate, TestNode } from '@sigx/lynx-testing';
 import { screenHeight } from '../src/internal/screen-width';
 import { NavigationRoot } from '../src/components/NavigationRoot';
 import { Stack } from '../src/components/Stack';
@@ -40,9 +40,27 @@ const NavCapture = component<{ probe: NavProbe } & {}>(({ props }) => {
     return () => null;
 });
 
+// Unmount after every test and let the last ops flush. A tree left mounted
+// keeps working after its test: an animated push finishes its slide some
+// 150 ms later and re-renders. If the file has ended by then, the log line
+// that flush prints fails the run ("Closing rpc while onUserConsoleLog was
+// pending").
+const mounted: Array<() => void> = [];
+
+function mount(element: Parameters<typeof render>[0]): ReturnType<typeof render> {
+    const result = render(element);
+    mounted.push(result.unmount);
+    return result;
+}
+
+afterEach(async () => {
+    for (const unmount of mounted.splice(0)) unmount();
+    await waitForUpdate();
+});
+
 function renderRoot(): NavProbe {
     const probe: NavProbe = { nav: null, internals: null };
-    render(
+    mount(
         <NavigationRoot routes={routes} initialRoute="home" animated={false}>
             <NavCapture probe={probe} />
             <Stack />
@@ -59,7 +77,7 @@ function renderRoot(): NavProbe {
  */
 function renderRootAnimated(): NavProbe {
     const probe: NavProbe = { nav: null, internals: null };
-    render(
+    mount(
         <NavigationRoot routes={routes} initialRoute="home">
             <NavCapture probe={probe} />
             <Stack />
@@ -204,7 +222,7 @@ describe('Sheet presentation — escalation from nested stacks', () => {
         } as never;
 
         const rootProbe: NavProbe = { nav: null, internals: null };
-        render(
+        mount(
             <NavigationRoot routes={rs} initialRoute={'root' as never} animated={false}>
                 <NavCapture probe={rootProbe} />
                 <Stack />
@@ -330,7 +348,7 @@ describe('Sheet presentation — backdrop: false (inline / non-modal)', () => {
 
     function renderWithContainer(): { probe: NavProbe; container: TestNode } {
         const probe: NavProbe = { nav: null, internals: null };
-        const { container } = render(
+        const { container } = mount(
             <NavigationRoot routes={routes} initialRoute="home">
                 <NavCapture probe={probe} />
                 <Stack />
