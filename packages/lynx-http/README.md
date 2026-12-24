@@ -35,9 +35,14 @@ Multipart uploads stream file bytes natively (without crossing the JS bridge), a
 
 ## Web
 
-**Unsupported on web — and unnecessary there.** The native `Http` module isn't registered in a `sigx run:web` build (no `.web.ts` shim, no `sigx.http.*` handler in `@sigx/lynx-web-host`), so `isHttpAvailable()` is `false` and this package's `fetch()` rejects with the "module not available" error. The browser already gives the app worker a WHATWG `fetch` / `Headers` / `FormData` / `Response`, which is why `@sigx/lynx-plugin` installs the bare-`fetch` `ProvidePlugin` alias on the Lynx bundle only.
+On the web this package is the browser's own `fetch`, `Headers`, `FormData` and `Response`. That holds for the imports and for the globals, which it leaves alone. The native code is not in the web bundle. `isHttpAvailable()` is `true`.
 
-The import-time global install leaves the web alone: there, `globalThis.fetch`, `Headers`, `FormData` and `Response` stay the browser's own. So a bare `fetch(...)` works on every platform. Import `fetch` from this package (or from `@sigx/lynx`) only in native code. What the browser's `fetch` doesn't have: `onUploadProgress`, and `FormData` parts given as a `{ uri }` file handle (append a `Blob` instead). Cross-origin requests follow the browser's CORS rules.
+What differs from native:
+
+- **Cross-origin requests** follow the browser's rules: the server must allow your page (CORS).
+- **Files** go into a `FormData` as a `Blob`. The browser turns a `{ uri }` handle into the text `[object Object]` without an error. For a picked file, use `form.append('file', await (await fetch(asset.uri)).blob(), asset.name)`.
+- **`onUploadProgress`** is ignored.
+- **`Response.body`** is a standard `ReadableStream`.
 
 ## License
 
