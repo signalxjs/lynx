@@ -143,6 +143,30 @@ describe('SigxRichTextElement', () => {
     expect(changes[0].isComposing).toBe(false);
   });
 
+  it('setDocument keeps the caret or selection, clamped to the new text', () => {
+    const el = mount({ value: encode({ text: 'hello', spans: [], blocks: [], v: 1 }) });
+    const range = (): number[] => {
+      const r = document.getSelection()!.getRangeAt(0);
+      const root = el.querySelector('[contenteditable]') as HTMLElement;
+      return [pointToOffset(root, r.startContainer, r.startOffset), pointToOffset(root, r.endContainer, r.endOffset)];
+    };
+    el.setSelectionRange({ start: 3, end: 3 });
+    el.setDocument({ doc: encode({ text: 'hello', spans: [{ start: 2, end: 3, type: 'bold' }], blocks: [], v: 2 }) });
+    expect(range()).toEqual([3, 3]);
+    el.setSelectionRange({ start: 1, end: 5 });
+    el.setDocument({ doc: encode({ text: 'hey', spans: [], blocks: [], v: 3 }) });
+    expect(range()).toEqual([1, 3]);
+  });
+
+  it('setDocument leaves a selection outside the field alone', () => {
+    const el = mount({ value: encode({ text: 'hello', spans: [], blocks: [], v: 1 }) });
+    const other = makeRoot();
+    other.textContent = 'elsewhere';
+    document.getSelection()!.setBaseAndExtent(other.firstChild!, 4, other.firstChild!, 4);
+    el.setDocument({ doc: encode({ text: 'new', spans: [], blocks: [], v: 2 }) });
+    expect(document.getSelection()!.getRangeAt(0).startContainer).toBe(other.firstChild);
+  });
+
   it('setDocument drops a stale write (v < localVersion) and re-emits current', () => {
     const el = mount({ value: encode({ text: 'current', spans: [], blocks: [], v: 10 }) });
     const changes: Array<{ doc: string }> = [];

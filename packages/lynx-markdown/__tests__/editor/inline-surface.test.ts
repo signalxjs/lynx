@@ -180,6 +180,19 @@ describe('LynxInlineSurface', () => {
         expect(fake.doc.text).toBe('a\nbc');
     });
 
+    it('sends typing marks as the formats the element has; `code` excludes the others', () => {
+        const sent: string[] = [];
+        const fake = createFakeRichText();
+        const surface = createLynxInlineSurface(init({ text: 'a', spans: [] }, []), {
+            handle: () => handle,
+            commands: { ...fake.commands, setTypingFormats: (_el, formats) => void sent.push(formats.join('+')) },
+        });
+        surface.setTypingMarks(['strong', 'emphasis', 'link', 'highlight']);
+        surface.setTypingMarks(['strong', 'inlineCode']);
+        surface.setTypingMarks([]);
+        expect(sent).toEqual(['bold+italic', 'code', '']);
+    });
+
     it('opens and closes a composition from the isComposing flag', () => {
         const log: string[] = [];
         const { surface, fake } = create(init({ text: 'a', spans: [] }, log));

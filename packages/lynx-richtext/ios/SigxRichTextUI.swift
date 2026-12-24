@@ -383,6 +383,34 @@ public class SigxRichTextUI: LynxUI<RichTextView> {
     @objc(__lynx_ui_method_config__toggleFormat)
     dynamic public class func __lynxUIMethodConfigToggleFormat() -> NSString { return "toggleFormat" }
 
+    /// Set the formats of the text typed next at the caret to exactly
+    /// `formats` (comma-separated). Never touches a selection, current or last.
+    @objc public func setTypingFormats(_ params: NSDictionary?, withResult callback: @escaping LynxUIMethodCallbackBlock) {
+        let formats = ((params?["formats"] as? String) ?? "").split(separator: ",").map(String.init)
+        DispatchQueue.main.async {
+            let view = self.view()
+            guard view.selectedRange.length == 0 else {
+                callback(SigxRichTextUI.kUIMethodSuccess, ["applied": false])
+                return
+            }
+            var typing = view.typingAttributes
+            for (key, name) in SigxAttr.inlineKeys {
+                // `code` excludes the others, as in `toggleFormat`.
+                if formats.contains(name), name == "code" || !formats.contains("code") {
+                    typing[key] = true
+                } else {
+                    typing.removeValue(forKey: key)
+                }
+            }
+            typing[.font] = SigxRichTextUI.deriveTypingFont(from: typing, theme: self.theme)
+            view.typingAttributes = typing
+            self.fireSelection()
+            callback(SigxRichTextUI.kUIMethodSuccess, ["applied": true])
+        }
+    }
+    @objc(__lynx_ui_method_config__setTypingFormats)
+    dynamic public class func __lynxUIMethodConfigSetTypingFormats() -> NSString { return "setTypingFormats" }
+
     @objc public func setBlockType(_ params: NSDictionary?, withResult callback: @escaping LynxUIMethodCallbackBlock) {
         let type = (params?["type"] as? String) ?? "paragraph"
         let level = params?["level"] as? Int

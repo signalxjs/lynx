@@ -227,6 +227,16 @@ describe('MarkdownEditor trigger sessions', () => {
         expect(popupOf(m.container)).toBeNull();
     });
 
+    it('a trigger character inside inline code opens no session', async () => {
+        const onTriggerSession = vi.fn<(s: TriggerSession | null) => void>();
+        const m = await mountEditor({ value: '`cc `', plugins: [createMentionPlugin({ search })], onTriggerSession });
+        tapAt(m.field(0), 3);
+        typeIn(m.field(0), '@a');
+        await waitForUpdate();
+        expect(m.controller.getMarkdown()).toBe('`cc @a`\n');
+        expect(onTriggerSession.mock.calls.some(([s]) => s !== null)).toBe(false);
+    });
+
     it('a tap on a row picks it and Escape closes the session', async () => {
         const m = await mountEditor({ value: '', plugins: [createMentionPlugin({ search })] });
         const f = m.field(0);

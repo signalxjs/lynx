@@ -31,7 +31,7 @@ import { defineProvide } from '@sigx/lynx';
 import { useKeyboard } from '@sigx/lynx-keyboard';
 import type { RichTextPlugin, Root } from '@sigx/richtext';
 import type { Command, Editor, EditorSelection, InputRule, Keymap, ToolbarItem, Transaction, TriggerItem, TriggerSelectApi, TriggerSession, TriggerSessionManager } from '@sigx/richtext/editor';
-import { commandRegistry, commands as C, createEditor, createTriggerSessionManager, textSelection } from '@sigx/richtext/editor';
+import { commandRegistry, commands as C, createEditor, createTriggerSessionManager, isCrossBlock, textSelection } from '@sigx/richtext/editor';
 import { markdownFormat, mentionPlugin } from '@sigx/richtext-markdown';
 import { markdownPreset } from '@sigx/richtext-markdown/editor';
 import { lynxMentionNode } from '../plugins/mention.js';
@@ -183,7 +183,11 @@ export const MarkdownEditor = component<MarkdownEditorProps>(({ props, onUnmount
         doc: initialDoc,
         plugins,
         format: markdownFormat,
-        keymap: { ArrowUp: C.focusNeighbour('up', offsetAt), ArrowDown: C.focusNeighbour('down', offsetAt), ...props.keymap },
+        keymap: {
+            ArrowUp: C.chain(C.moveInTable('up', offsetAt), C.focusNeighbour('up', offsetAt)),
+            ArrowDown: C.chain(C.moveInTable('down', offsetAt), C.focusNeighbour('down', offsetAt)),
+            ...props.keymap,
+        },
         inputRules: props.inputRules,
         platform: { isMac: Platform.OS === 'ios', hasHardwareKeyboard: false, caretRectSpace: 'block' },
         readOnly: props.disabled === true,
@@ -201,6 +205,7 @@ export const MarkdownEditor = component<MarkdownEditorProps>(({ props, onUnmount
     const triggers: TriggerSessionManager | null = editor.triggers.length
         ? createTriggerSessionManager({
               triggers: editor.triggers,
+              isLiteral: (type) => editor.schema.get(type)?.inline?.literal === true,
               onUpdate: (s) => {
                   view.setSession(s);
                   props.onTriggerSession?.(s);
@@ -271,10 +276,10 @@ export const MarkdownEditor = component<MarkdownEditorProps>(({ props, onUnmount
     const stopListen = editor.listen((tr, state) => {
         if (!triggers) return;
         const sel = state.selection;
-        if (sel?.mode === 'text') {
+        if (sel?.mode === 'text' && !isCrossBlock(sel)) {
             const flat = editor.flatOf(sel.anchor.key);
             if (flat) {
-                triggers.syncText(sel.anchor.key, flat.text);
+                triggers.syncText(sel.anchor.key, flat.text, flat.spans);
                 triggers.syncCaret(sel.anchor.key, sel.anchor.offset === sel.head.offset ? sel.anchor.offset : -1);
                 return;
             }

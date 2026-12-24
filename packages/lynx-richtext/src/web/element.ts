@@ -1188,9 +1188,14 @@ export class SigxRichTextElement extends HTMLElementBase {
       this.emitChange(false); // re-emit current — stale write dropped
       return;
     }
+    // Rendering replaces the nodes the caret sits in: put it back, as native does.
+    const sel = this.selectionScope().getSelection();
+    const inside = !!sel && sel.rangeCount > 0 && this.editRoot.contains(sel.getRangeAt(0).startContainer);
+    const { start, end } = this.currentRange();
     this.model = incoming;
     this.localVersion = Math.max(this.localVersion, incoming.v);
     this.render();
+    if (inside) this.setCaret(Math.min(start, incoming.text.length), Math.min(end, incoming.text.length));
     this.updatePlaceholder();
     this.emitChange(false);
     this.reportHeight();

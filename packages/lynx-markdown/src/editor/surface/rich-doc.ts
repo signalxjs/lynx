@@ -20,7 +20,7 @@
 
 import type { InlineFlat, InlineSpan as FlatSpan } from '@sigx/richtext/editor';
 import { ATOM_CHAR } from '@sigx/richtext/editor';
-import type { BlockAttr, BlockAttrType, InlineSpan, InlineSpanType, RichDoc } from '@sigx/lynx-richtext';
+import type { BlockAttr, BlockAttrType, InlineSpan, InlineSpanType, RichDoc, TypingFormat } from '@sigx/lynx-richtext';
 
 const MARK_TO_SPAN: Record<string, InlineSpanType> = {
     strong: 'bold',
@@ -37,6 +37,12 @@ const SPAN_TO_MARK: Record<string, string> = {
     code: 'inlineCode',
     link: 'link',
 };
+
+/** The formats a field types a set of marks with. `code` excludes the others in the element. */
+export function typingFormatsFor(marks: readonly string[]): TypingFormat[] {
+    if (marks.includes('inlineCode')) return ['code'];
+    return (['bold', 'italic', 'strike'] as const).filter((type) => marks.includes(SPAN_TO_MARK[type]));
+}
 
 function isAtom(flat: InlineFlat, s: FlatSpan): boolean {
     return s.end - s.start === 1 && flat.text[s.start] === ATOM_CHAR && !(s.type in MARK_TO_SPAN);

@@ -28,10 +28,10 @@ import { flatEquals } from '@sigx/richtext/editor';
 import type { BoundaryKey, CaretRect, InlineSurface, InlineSurfaceInit, Range } from '@sigx/richtext/editor';
 import type { RichDoc, RichTextBoundaryKeyEvent, RichTextHandle, SelectionState } from '@sigx/lynx-richtext';
 import { RichTextMethods } from '@sigx/lynx-richtext';
-import { blockAttrFor, docToFlat, flatToDoc } from './rich-doc.js';
+import { blockAttrFor, docToFlat, flatToDoc, typingFormatsFor } from './rich-doc.js';
 
 /** The commands a surface sends; `RichTextMethods` by default, a fake in tests. */
-export type RichTextCommands = Pick<typeof RichTextMethods, 'setDocument' | 'setSelectionRange' | 'focus' | 'blur'>;
+export type RichTextCommands = Pick<typeof RichTextMethods, 'setDocument' | 'setSelectionRange' | 'focus' | 'blur'> & Partial<Pick<typeof RichTextMethods, 'setTypingFormats'>>;
 
 export interface LynxInlineSurfaceOptions {
     /** The element handle (delivered by `onElement`; may be null before mount). */
@@ -59,6 +59,11 @@ export interface LynxInlineSurface extends InlineSurface {
     readonly initialDoc: RichDoc;
     /** The last `RichDoc` known to be in the element (for tests and debugging). */
     readonly doc: RichDoc;
+    /**
+     * Make the text typed next at the caret carry exactly these marks. The
+     * element applies them itself, also while an IME composes.
+     */
+    setTypingMarks(marks: readonly string[]): void;
     /** The last selection the element reported. */
     readonly selectionState: SelectionState | null;
     readonly focused: boolean;
@@ -157,8 +162,12 @@ export function createLynxInlineSurface(init: InlineSurfaceInit, opts: LynxInlin
             // at the end of the inserted text, so report that until told otherwise.
             const guess = caretAfterEdit(known.text, flat.text);
             if (guess !== null) selection = selection ? { ...selection, start: guess, end: guess } : { start: guess, end: guess, activeFormats: [], activeBlock: blockAttr.type, caretRect: { x: 0, y: 0, height: 0 } };
+            // The first text of an empty block: say that it was inserted. The core
+            // otherwise takes it as new content and drops the marks toggled at
+            // the caret (signalxjs/richtext#104).
+            const replaced = known.text === '' ? { from: 0, to: 0, insert: flat } : undefined;
             known = flat;
-            events.change({ flat, selection: range(), composing: isComposing });
+            events.change({ flat, selection: range(), composing: isComposing, ...(replaced ? { replaced } : {}) });
         },
         selection(sel) {
             selection = sel;
@@ -219,6 +228,9 @@ export function createLynxInlineSurface(init: InlineSurfaceInit, opts: LynxInlin
             // Before the handle exists the range rides along with the deferred focus.
             if (opts.handle()) commands.setSelectionRange(opts.handle(), start, end);
             else wantedRange = { start, end };
+        },
+        setTypingMarks(marks) {
+            commands.setTypingFormats?.(opts.handle(), typingFormatsFor(marks));
         },
         focus(target) {
             const len = length();
