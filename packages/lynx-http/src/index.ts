@@ -14,6 +14,7 @@
  * portable web code works unchanged. The umbrella `@sigx/lynx` imports it
  * for its side effect — every app gets `fetch` without an explicit import.
  */
+import { Platform } from '@sigx/lynx-core';
 import { fetch as sigxFetch, isHttpAvailable } from './fetch.js';
 import { Headers as SigxHeaders } from './headers.js';
 import { FormData as SigxFormData } from './form-data.js';
@@ -54,12 +55,15 @@ declare const lynx: unknown | undefined;
 // this module is first imported, but `sigxFetch` resolves it lazily at call
 // time. (If `Http` was genuinely excluded via `excludeModules`, `sigxFetch`
 // throws a descriptive "module not linked" error at call time — preferable to
-// silently using the engine's broken fetch.) Off-Lynx (web, Node/vitest) we
-// only fill gaps so the host's real fetch/Headers/etc. stay intact.
+// silently using the engine's broken fetch.) Off the native runtime (web,
+// Node/vitest) we only fill gaps so the host's real fetch/Headers/etc. stay
+// intact. The web needs its own check: `@lynx-js/web-core` injects `lynx` and
+// `NativeModules` into the app's worker as well, but there is no `Http` module
+// behind them, so `sigxFetch` can only fail there (#1365).
 {
     const g = globalThis as unknown as Record<string, unknown>;
     const onLynxRuntime = typeof NativeModules !== 'undefined' || typeof lynx !== 'undefined';
-    if (isHttpAvailable() || onLynxRuntime) {
+    if (Platform.OS !== 'web' && (isHttpAvailable() || onLynxRuntime)) {
         g.fetch = sigxFetch;
         g.Headers = SigxHeaders;
         g.FormData = SigxFormData;
