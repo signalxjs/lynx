@@ -15,10 +15,10 @@ const isWeb = Platform.OS === 'web';
 /**
  * What a form takes for a picked file. A device streams the bytes from the
  * asset's `uri`. On the web the form is the browser's own and needs the file
- * itself, a Blob, which the types for the native FormData don't know.
+ * itself, a Blob.
  */
-const formFile = async (file: FilePickerAsset): Promise<FilePickerAsset> =>
-    isWeb ? await (await globalThis.fetch(file.uri)).blob() as unknown as FilePickerAsset : file;
+const formFile = async (file: FilePickerAsset): Promise<FilePickerAsset | Blob> =>
+    isWeb ? (await globalThis.fetch(file.uri)).blob() : file;
 
 /**
  * Fetch — the HTTP transport provided by @sigx/lynx-http:
