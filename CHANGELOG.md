@@ -10,6 +10,10 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 - **`@sigx/lynx-zero`: slider marks have a state.** A mark on the filled span, ends included, is `active`; the others are `inactive`. A skin can colour the two apart. The daisyUI skin draws them alike on lynx.
 - **`@sigx/lynx-plugin`: `workletScopes` option** ([#1343](https://github.com/signalxjs/lynx/issues/1343)). The main-thread loader followed only relative and `@sigx/*` imports, so worklets in a workspace package under another scope (for example `@acme/mobile` wrapping `@sigx/lynx-zero` components) were never registered on the main thread, and the build failed the worklet guard. `pluginSigxLynx({ workletScopes: ['@acme'] })` makes the main-thread bundle follow imports under those scopes too. An entry that isn't a valid npm scope fails the build.
 
+### Fixed
+
+- **`@sigx/lynx-richtext` on the web: composing text in an empty line doubled its first letter** ([#1364](https://github.com/signalxjs/lynx/issues/1364)). It happened when the app had set the caret there, as `<MarkdownEditor>` does after Enter: Chromium started the composition over, and "hey" became "hhey".
+
 ### Changed
 
 - **`@sigx/zero` and `@sigx/zero-daisyui` pinned to 0.18.0.** The class grammar stays at version 2. In the daisyUI skin the table no longer sets `text-align` itself (a column's `align` works as before), slider thumbs and marks are stacked above the filled span, and every colour role has a new token `--color-<role>-soft-content`, equal to the role's colour.
