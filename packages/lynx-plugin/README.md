@@ -61,6 +61,10 @@ export default defineConfig({
    `.web.tsx`-style file resolution, and a `.web.js` `extensionAlias` so
    per-package web shims apply through published dists (#697). Opt out with
    `pluginSigxLynx({ web: false })`.
+   Both web commands serve the app's files under `/app/` (under a `--base`,
+   `<base>/app/`) and pass that as `SIGX_WEB_ASSET_PREFIX`. The plugin makes it
+   the web environment's `output.assetPrefix`, so lazy `import()` chunks and
+   other emitted assets are found there. An `assetPrefix` you configure wins.
 
 6. **Inline CSS variables (#116).** The plugin encodes
    `enableCSSInlineVariables: true` into the template's page config, so the
