@@ -1,8 +1,8 @@
-import { component, env, signal } from '@sigx/lynx';
+import { component, env, Platform, signal } from '@sigx/lynx';
 import { Screen } from '@sigx/lynx-navigation';
 import { Button, Card, Col, Heading, Progress, ScrollView, Text } from '@sigx/lynx-daisyui';
 import { markdownComponents } from '@sigx/lynx-daisyui/markdown';
-import { FilePicker } from '@sigx/lynx-file-picker';
+import { FilePicker, type FilePickerAsset } from '@sigx/lynx-file-picker';
 import { MarkdownView, createTextStream } from '@sigx/lynx-markdown';
 // On-device the global `fetch`/`FormData` need no import (@sigx/lynx
 // default-wires @sigx/lynx-http). The explicit import here is for the
@@ -10,12 +10,23 @@ import { MarkdownView, createTextStream } from '@sigx/lynx-markdown';
 // onUploadProgress — which the ambient DOM lib doesn't know about.
 import { fetch, FormData } from '@sigx/lynx-http';
 
+const isWeb = Platform.OS === 'web';
+
+/**
+ * What a form takes for a picked file. A device streams the bytes from the
+ * asset's `uri`. On the web the form is the browser's own and needs the file
+ * itself, a Blob, which the types for the native FormData don't know.
+ */
+const formFile = async (file: FilePickerAsset): Promise<FilePickerAsset> =>
+    isWeb ? await (await globalThis.fetch(file.uri)).blob() as unknown as FilePickerAsset : file;
+
 /**
  * Fetch — the HTTP transport provided by @sigx/lynx-http:
  *
  *  • GET JSON with headers — the everyday path.
  *  • Multipart upload — pick a file, POST it as FormData field `file`
- *    with upload progress; bytes stream natively from the URI.
+ *    with upload progress; bytes stream natively from the URI. (On the web the
+ *    file goes in as a Blob, and the browser's fetch reports no progress.)
  *  • Streaming body — res.body.getReader() reads a real Server-Sent-Events
  *    feed (Wikimedia recentchange) and renders each live event into a
  *    streaming `<MarkdownView>` as it arrives (the SSE/chat path).
@@ -162,10 +173,10 @@ export const HttpDemo = component(() => {
         const file = picked.assets[0];
 
         uploadResult.value = `uploading ${file.name}…`;
-        progress.value = 0;
+        progress.value = isWeb ? -1 : 0;
         try {
             const form = new FormData();
-            form.append('file', file);
+            form.append('file', await formFile(file), file.name);
             form.append('purpose', 'showcase-demo');
             const res = await fetch(`${env.echoApiBaseUrl}/post`, {
                 method: 'POST',
