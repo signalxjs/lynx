@@ -162,6 +162,18 @@ export function normalizeBasePath(raw: string | undefined): string {
   return b;
 }
 
+/**
+ * The environment `run:web` and `build:web` build the web bundle with.
+ *
+ * `SIGX_WEB_ENV` lets `pluginSigxLynx` provide `environments.web` when the
+ * app's lynx.config.ts declares none (#699). `SIGX_WEB_ASSET_PREFIX` tells it
+ * where the page finds the app's own files, so a lazy `import()` asks for its
+ * chunk there (#1368); it must match the bundle's address in {@link hostHtml}.
+ */
+export function webBuildEnv(base?: string): Record<string, string> {
+  return { SIGX_WEB_ENV: '1', SIGX_WEB_ASSET_PREFIX: `${normalizeBasePath(base)}app/` };
+}
+
 /** Shared host page — `sigx run:web` serves it, `sigx build:web` emits it. */
 export function hostHtml(projectName: string, bundle: string, opts: HostHtmlOptions = {}): string {
   const base = normalizeBasePath(opts.base);
@@ -314,7 +326,7 @@ export async function runWeb(ctx: RunWebCtx): Promise<void> {
   }
 
   // Build (watch or one-shot). stdio inherited so the user sees build output.
-  // SIGX_WEB_ENV=1 lets `pluginSigxLynx` auto-provide `environments.web` (and
+  // `webBuildEnv` lets `pluginSigxLynx` auto-provide `environments.web` (and
   // `lynx`) when the app's lynx.config.ts declares none (#699) — run:web needs
   // no config edit. User-declared environments are always preserved.
   const buildArgs = ['rspeedy', 'build', '--environment', 'web', ...(watchMode ? ['--watch'] : [])];
@@ -322,7 +334,7 @@ export async function runWeb(ctx: RunWebCtx): Promise<void> {
   const buildChild: ChildProcess = spawnCommand('npx', buildArgs, {
     cwd,
     stdio: 'inherit',
-    env: { ...process.env, SIGX_WEB_ENV: '1' },
+    env: { ...process.env, ...webBuildEnv() },
   });
   let buildExit: number | null = null;
   buildChild.on('exit', (code) => {

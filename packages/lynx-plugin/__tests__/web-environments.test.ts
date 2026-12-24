@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest';
 
-import { ensureWebEnvironments } from '../src/web-env';
+import { ensureWebEnvironments, withWebAssetPrefix } from '../src/web-env';
 
 type Cfg = { environments?: Record<string, unknown>; other?: string };
 
@@ -52,5 +52,33 @@ describe('ensureWebEnvironments', () => {
     const out = ensureWebEnvironments(cfg, merge);
     expect(out.environments!['web-worker']).toEqual({ x: 1 });
     expect(Object.keys(out.environments!).sort()).toEqual(['lynx', 'web', 'web-worker']);
+  });
+});
+
+describe('withWebAssetPrefix (#1368)', () => {
+  type C = { output?: { assetPrefix?: string }; environments?: Record<string, { output?: { assetPrefix?: string } }> };
+  const mergeC = (a: C, b: C): C => ({ ...a, environments: { ...a.environments, ...b.environments } });
+  const pinned: C = { output: { assetPrefix: '/' }, environments: { lynx: {}, web: {} } };
+
+  it('sets the prefix for the web environment only', () => {
+    const out = withWebAssetPrefix(pinned, {}, '/sub/app/', mergeC);
+    expect(out.environments!['web']).toEqual({ output: { assetPrefix: '/sub/app/' } });
+    // Native fetchers map root-relative chunk addresses onto embedded files.
+    expect(out.output).toEqual({ assetPrefix: '/' });
+    expect(out.environments!['lynx']).toEqual({});
+  });
+
+  it('changes nothing without a web command', () => {
+    expect(withWebAssetPrefix(pinned, {}, undefined, mergeC)).toBe(pinned);
+  });
+
+  it('keeps a prefix the user configured, also an empty one', () => {
+    for (const user of [
+      { output: { assetPrefix: 'https://cdn.example.com/' } },
+      { output: { assetPrefix: '' } },
+      { environments: { web: { output: { assetPrefix: '/mine/' } } } },
+    ] as C[]) {
+      expect(withWebAssetPrefix(pinned, user, '/app/', mergeC)).toBe(pinned);
+    }
   });
 });

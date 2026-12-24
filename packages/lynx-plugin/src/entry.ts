@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import type { RsbuildPluginAPI } from '@rsbuild/core';
 
 import { LAYERS } from './layers.js';
+import { withWebAssetPrefix } from './web-env.js';
 import { normalizeWorkletScopes } from './loaders/worklet-utils.js';
 
 /**
@@ -618,7 +619,12 @@ export async function applyEntry(
     if (userConfig.output?.assetPrefix == null) {
       merged = mergeRsbuildConfig(merged, { output: { assetPrefix: '/' } });
     }
-    return merged;
+    return withWebAssetPrefix(
+      merged,
+      userConfig,
+      process.env['SIGX_WEB_ASSET_PREFIX'],
+      mergeRsbuildConfig,
+    );
   });
 
   // Surface emitted async chunks after production builds — they only load in
