@@ -7,7 +7,7 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 ### Upgrading
 
 - **`@sigx/lynx-markdown`: the toolbar's H1–H3 buttons toggle** ([#1362](https://github.com/signalxjs/lynx/issues/1362)). A tap on the button of the current heading makes it a paragraph again. `controller.setHeading(n)` still only sets.
-- **If your app depends on `@sigx/richtext` or `@sigx/richtext-markdown` itself**, move it to `^0.6.1` too, or it gets two copies. Your own `EditorState` objects then need `storedMarks` (`null` for none), and your own `ToolbarState` objects `multiBlock`. `renderToolbarItem` of `<MarkdownEditor>` is Lynx's own and keeps its arguments.
+- **If your app depends on `@sigx/richtext` or `@sigx/richtext-markdown` itself**, move it to `^0.6.2` too, or it gets two copies. Your own `EditorState` objects then need `storedMarks` (`null` for none), and your own `ToolbarState` objects `multiBlock`. `renderToolbarItem` of `<MarkdownEditor>` is Lynx's own and keeps its arguments.
 - **Rebuild the native app** (`sigx prebuild`) to type marked text with a keyboard that composes words, which most Android keyboards do. A new JavaScript bundle on an older native build still works: a mark set at the caret then applies to plain typing only.
 
 ### Added
@@ -26,7 +26,7 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 ### Changed
 
-- **`@sigx/lynx-markdown` uses `@sigx/richtext` and `@sigx/richtext-markdown` `^0.6.1`** ([#1362](https://github.com/signalxjs/lynx/issues/1362)), from `^0.4.0`.
+- **`@sigx/lynx-markdown` uses `@sigx/richtext` and `@sigx/richtext-markdown` `^0.6.2`** ([#1362](https://github.com/signalxjs/lynx/issues/1362)), from `^0.4.0`.
 - **`@sigx/zero` and `@sigx/zero-daisyui` pinned to 0.18.0.** The class grammar stays at version 2. In the daisyUI skin the table no longer sets `text-align` itself (a column's `align` works as before), slider thumbs and marks are stacked above the filled span, and every colour role has a new token `--color-<role>-soft-content`, equal to the role's colour.
 - **SignalX core 1.1.** The lynx packages that bring core (`@sigx/lynx`, `-runtime`, `-core`, `-appearance`, `-safe-area`, `-testing`) depend on core `^1.1.0`, whose `SlotContent` type the declarations of the component packages name. `@sigx/lynx` now lists what it re-exports from `@sigx/runtime-core` by name. That includes everything it exported before and leaves out core 1.1's `jsxTemplate` functions, which only compilers of server builds use.
 - **The Tailwind presets need Tailwind 3** ([#1350](https://github.com/signalxjs/lynx/issues/1350)). `@sigx/lynx-daisyui`, `@sigx/lynx-heroui` and `@sigx/lynx-zero-legacy` listed Tailwind 4 as a peer too, but it does not work in a Lynx app: `@lynx-js/tailwind-preset` fails to load with it, and without that preset the Lynx encoder drops the `:root` rule that holds Tailwind 4's `--spacing` and colours, so `p-4` or `bg-red-500` have no value. The peer is now `^3.0.0`. If your app has Tailwind 4 installed next to one of these packages, go back to `tailwindcss@3`, or npm reports a peer conflict.
