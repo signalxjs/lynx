@@ -14,6 +14,16 @@ export interface FileHandleLike {
 
 export type FormDataEntryValueLike = string | FileHandleLike;
 
+/**
+ * A browser `Blob` or `File`, by its shape: the types also have to work in an
+ * app without the DOM types.
+ */
+export interface BlobLike {
+    readonly size: number;
+    readonly type: string;
+    arrayBuffer(): Promise<ArrayBuffer>;
+}
+
 export function isFileHandle(value: unknown): value is FileHandleLike {
     return typeof value === 'object'
         && value !== null

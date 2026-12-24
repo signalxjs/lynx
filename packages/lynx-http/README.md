@@ -40,7 +40,7 @@ On the web this package is the browser's own `fetch`, `Headers`, `FormData` and 
 What differs from native:
 
 - **Cross-origin requests** follow the browser's rules: the server must allow your page (CORS).
-- **Files** go into a `FormData` as a `Blob`. The browser turns a `{ uri }` handle into the text `[object Object]` without an error. For a picked file, use `form.append('file', await (await fetch(asset.uri)).blob(), asset.name)`.
+- **Files** go into a `FormData` as a `Blob`. The browser turns a `{ uri }` handle into the text `[object Object]` without an error. For a picked file, use `form.append('file', await (await globalThis.fetch(asset.uri)).blob(), asset.name)`. (`globalThis.fetch` is the same function, but TypeScript knows `blob()` there. The imported `Response` has the types of the native one.) On a device a `Blob` throws a `TypeError`.
 - **`onUploadProgress`** is ignored.
 - **`Response.body`** is a standard `ReadableStream`.
 
