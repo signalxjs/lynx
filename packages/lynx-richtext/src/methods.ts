@@ -20,6 +20,9 @@ import { OP, pushOp, scheduleFlush } from '@sigx/lynx';
 import type { BlockAttrType, InlineSpanType, RichDoc } from './model/types.js';
 import { encodeDoc } from './model/codec.js';
 
+/** The inline formats the text typed next can take. */
+export type TypingFormat = 'bold' | 'italic' | 'strike' | 'code';
+
 /** Minimal structural handle — the BG ShadowElement from a callback `ref`. */
 export type RichTextHandle = { id: number } | null | undefined;
 
@@ -42,6 +45,18 @@ export const RichTextMethods = {
     /** Toggle an inline format over the current selection (collapsed → flips typing attributes). */
     toggleFormat(el: RichTextHandle, type: InlineSpanType): void {
         invoke(el, 'toggleFormat', { type });
+    },
+
+    /**
+     * Set the inline formats of the text typed next at the caret: exactly
+     * these, whatever surrounds it (`code` excludes the others). They end when
+     * the caret moves. Does nothing while text is selected.
+     *
+     * Native only. The web element and older native builds don't know the
+     * method and ignore it.
+     */
+    setTypingFormats(el: RichTextHandle, formats: readonly TypingFormat[]): void {
+        invoke(el, 'setTypingFormats', { formats: formats.join(',') });
     },
 
     /**

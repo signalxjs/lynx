@@ -363,6 +363,28 @@ class SigxRichTextUI(context: LynxContext) : LynxUI<RichEditText>(context) {
         }
     }
 
+    /**
+     * Set the formats of the text typed next at the caret to exactly
+     * `formats` (comma-separated). Never touches a selection.
+     */
+    @LynxUIMethod
+    fun setTypingFormats(params: ReadableMap?, callback: Callback?) {
+        val formats = (params?.getString("formats") ?: "").split(",")
+        mainHandler.post {
+            val start = mView.selectionStart
+            if (start < 0 || start != mView.selectionEnd) {
+                callback?.invoke(LynxUIMethodConstants.SUCCESS, resultMap("applied" to false))
+                return@post
+            }
+            // `code` excludes the others, as in [toggleFormat].
+            for (type in listOf("bold", "italic", "strike", "code")) {
+                typingOverrides[type] = type in formats && (type == "code" || "code" !in formats)
+            }
+            fireSelection(start, start)
+            callback?.invoke(LynxUIMethodConstants.SUCCESS, resultMap("applied" to true))
+        }
+    }
+
     @LynxUIMethod
     fun setBlockType(params: ReadableMap?, callback: Callback?) {
         val type = params?.getString("type") ?: "paragraph"

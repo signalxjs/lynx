@@ -45,6 +45,15 @@ describe('RichTextMethods.insertChip', () => {
     });
 });
 
+describe('RichTextMethods.setTypingFormats', () => {
+    it('sends the formats as a comma-separated list, empty for none', () => {
+        RichTextMethods.setTypingFormats(el, ['bold', 'italic']);
+        expect(pushOp).toHaveBeenCalledWith(OP.INVOKE_UI_METHOD, 42, 'setTypingFormats', { formats: 'bold,italic' });
+        RichTextMethods.setTypingFormats(el, []);
+        expect(pushOp).toHaveBeenLastCalledWith(OP.INVOKE_UI_METHOD, 42, 'setTypingFormats', { formats: '' });
+    });
+});
+
 describe('RichTextMethods.setBlockType', () => {
     it('omits absent level/checked and carries them when given', () => {
         RichTextMethods.setBlockType(el, 'bullet');

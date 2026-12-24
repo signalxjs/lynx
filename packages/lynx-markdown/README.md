@@ -118,6 +118,8 @@ let ctrl: MarkdownEditorController | null = null;
 - **Toolbar** — `toolbar` / `toolbarItems` / `renderToolbarItem`, or place
   `<EditorToolbar controller={ctrl}>` yourself; active / enabled states come
   from the core's `toolbarState`. A daisyUI skin ships in `@sigx/lynx-daisyui`.
+  Bold, italic, strike and code with no text selected apply to the text typed
+  next; the heading buttons toggle back to a paragraph.
 - **Composing your own layout** — `BlockView`, `InlineBlock`, `CodeBlock`,
   `createLynxEditorView` and the surfaces (`createLynxInlineSurface`,
   `createLynxCodeSurface`, `flatToDoc` / `docToFlat`) are exported for hosts

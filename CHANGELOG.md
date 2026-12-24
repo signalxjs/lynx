@@ -4,14 +4,29 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 ## [Unreleased]
 
+### Upgrading
+
+- **`@sigx/lynx-markdown`: the toolbar's H1–H3 buttons toggle** ([#1362](https://github.com/signalxjs/lynx/issues/1362)). A tap on the button of the current heading makes it a paragraph again. `controller.setHeading(n)` still only sets.
+- **If your app depends on `@sigx/richtext` or `@sigx/richtext-markdown` itself**, move it to `^0.6.2` too, or it gets two copies. Your own `EditorState` objects then need `storedMarks` (`null` for none), and your own `ToolbarState` objects `multiBlock`. `renderToolbarItem` of `<MarkdownEditor>` is Lynx's own and keeps its arguments.
+- **Rebuild the native app** (`sigx prebuild`) to type marked text with a keyboard that composes words, which most Android keyboards do. A new JavaScript bundle on an older native build still works: a mark set at the caret then applies to plain typing only.
+
 ### Added
 
+- **`@sigx/lynx-markdown`: marks toggle at a caret** ([#1362](https://github.com/signalxjs/lynx/issues/1362)). Bold, italic, strike or inline code with no text selected now applies to the text typed next, also while an IME composes. The toolbar shows it. Moving the caret drops it.
+- **`@sigx/lynx-markdown`: moving in tables with a hardware keyboard.** Tab and Shift-Tab go to the next and previous cell and select its text, Tab in the last cell adds a row, and the up and down arrows keep the column.
+- **`@sigx/lynx-richtext`: `RichTextMethods.setTypingFormats(el, formats)`** sets the formats of the text typed next at the caret, on iOS and Android.
 - **`@sigx/lynx-zero`: domain flags** ([#1329](https://github.com/signalxjs/lynx/issues/1329)). A component with its own anatomy can declare flags of its domain, for example `domainFlags: ['unread']` on a mail row. `partBag(anatomy, part, { domainFlags: { unread: true } })` stamps the `zx-f-x-unread` class and `data-x-unread`, which is what zero-kit compiles a recipe's `x-unread` state to. `ForceStates` forces one by its key (`{ 'x-unread': true }`), and `expectClassGrammar` checks it. Also exported from zero's contract: `DOMAIN_FLAG_PREFIX`, `domainFlagKey` and `domainFlagAttrs`.
 - **`@sigx/lynx-zero`: slider marks have a state.** A mark on the filled span, ends included, is `active`; the others are `inactive`. A skin can colour the two apart. The daisyUI skin draws them alike on lynx.
 - **`@sigx/lynx-plugin`: `workletScopes` option** ([#1343](https://github.com/signalxjs/lynx/issues/1343)). The main-thread loader followed only relative and `@sigx/*` imports, so worklets in a workspace package under another scope (for example `@acme/mobile` wrapping `@sigx/lynx-zero` components) were never registered on the main thread, and the build failed the worklet guard. `pluginSigxLynx({ workletScopes: ['@acme'] })` makes the main-thread bundle follow imports under those scopes too. An entry that isn't a valid npm scope fails the build.
 
+### Fixed
+
+- **`@sigx/lynx-markdown`: a mention or slash trigger typed inside inline code no longer opens the suggestions**, and a space at the edge of bold text no longer breaks the markdown (`**word **`). Both come with richtext 0.5.
+- **`@sigx/lynx-richtext` on the web: `setDocument` keeps the caret.** The web field lost it on every write from the app, so typing after an input rule or a toolbar command could end up nowhere. iOS and Android already kept it.
+
 ### Changed
 
+- **`@sigx/lynx-markdown` uses `@sigx/richtext` and `@sigx/richtext-markdown` `^0.6.2`** ([#1362](https://github.com/signalxjs/lynx/issues/1362)), from `^0.4.0`.
 - **`@sigx/zero` and `@sigx/zero-daisyui` pinned to 0.18.0.** The class grammar stays at version 2. In the daisyUI skin the table no longer sets `text-align` itself (a column's `align` works as before), slider thumbs and marks are stacked above the filled span, and every colour role has a new token `--color-<role>-soft-content`, equal to the role's colour.
 - **SignalX core 1.1.** The lynx packages that bring core (`@sigx/lynx`, `-runtime`, `-core`, `-appearance`, `-safe-area`, `-testing`) depend on core `^1.1.0`, whose `SlotContent` type the declarations of the component packages name. `@sigx/lynx` now lists what it re-exports from `@sigx/runtime-core` by name. That includes everything it exported before and leaves out core 1.1's `jsxTemplate` functions, which only compilers of server builds use.
 - **The Tailwind presets need Tailwind 3** ([#1350](https://github.com/signalxjs/lynx/issues/1350)). `@sigx/lynx-daisyui`, `@sigx/lynx-heroui` and `@sigx/lynx-zero-legacy` listed Tailwind 4 as a peer too, but it does not work in a Lynx app: `@lynx-js/tailwind-preset` fails to load with it, and without that preset the Lynx encoder drops the `:root` rule that holds Tailwind 4's `--spacing` and colours, so `p-4` or `bg-red-500` have no value. The peer is now `^3.0.0`. If your app has Tailwind 4 installed next to one of these packages, go back to `tailwindcss@3`, or npm reports a peer conflict.

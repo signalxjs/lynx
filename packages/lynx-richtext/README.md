@@ -48,6 +48,8 @@ let el: RichTextHandle = null;
 // Commands are fire-and-forget (BG → MT via the INVOKE_UI_METHOD op);
 // state reconciles through the next bindchange/bindselection.
 RichTextMethods.toggleFormat(el, 'bold');
+// Exactly these formats for the text typed next at the caret (native only):
+RichTextMethods.setTypingFormats(el, ['bold', 'italic']);
 RichTextMethods.setBlockType(el, 'heading', 2);
 RichTextMethods.insertText(el, '🎉');
 ```
@@ -147,7 +149,7 @@ Web differences from native:
 
 - A collapsed `toggleFormat` is a **no-op** (native flips *typing attributes* so
   the next character inherits the format). Select text first, then toggle —
-  the common toolbar flow.
+  the common toolbar flow. `setTypingFormats` is not there either.
 - The soft-keyboard `confirm-type` is advisory on web (there is no on-screen
   return key to relabel).
 - `SystemInfo`-derived layout comes from the `<lynx-view>`, not the display

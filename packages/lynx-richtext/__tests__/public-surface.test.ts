@@ -59,6 +59,7 @@ describe('public runtime exports', () => {
             'setBlockType',
             'setDocument',
             'setSelectionRange',
+            'setTypingFormats',
             'toggleFormat',
         ]);
     });

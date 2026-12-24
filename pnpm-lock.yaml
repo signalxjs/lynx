@@ -907,11 +907,11 @@ importers:
   packages/lynx-markdown:
     dependencies:
       '@sigx/richtext':
-        specifier: ^0.4.0
-        version: 0.4.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))
+        specifier: ^0.6.2
+        version: 0.6.2(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))
       '@sigx/richtext-markdown':
-        specifier: ^0.4.0
-        version: 0.4.0(@sigx/reactivity@1.1.0)(@sigx/richtext@0.4.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))))(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))
+        specifier: ^0.6.2
+        version: 0.6.2(@sigx/reactivity@1.1.0)(@sigx/richtext@0.6.2(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))))(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))
     devDependencies:
       '@sigx/lynx':
         specifier: workspace:^
@@ -2478,16 +2478,16 @@ packages:
     resolution: {integrity: sha512-JBN50QPlgWahthcDyaajbc0U2Uq1Z0Jjjgg0epohwZRnWtP3gIiW1IUvrbWT2NrnOemkjnlZJKNHFwmebrrKTw==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@sigx/richtext-markdown@0.4.0':
-    resolution: {integrity: sha512-Ow2+5e5BThbN/pMDzz109TyYAII6VoxUz2XprOU9lb8IYs5sx32BHZjTYRJ1dJFIKfAzNzqT7i46YnguEaNH1Q==}
+  '@sigx/richtext-markdown@0.6.2':
+    resolution: {integrity: sha512-j2rRpryze18tnkCnbN8D/H5c09DlvH/GV8vxPLJcyVHLvyLjXbV6hxtTRKyaEXDC8XRnhqYZY6rucVZDh9b8iQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@sigx/reactivity': ^1.0.0
-      '@sigx/richtext': ^0.4.0
+      '@sigx/richtext': ^0.6.2
       '@sigx/runtime-core': ^1.0.0
 
-  '@sigx/richtext@0.4.0':
-    resolution: {integrity: sha512-NTr6E1KnmYm7eRaBSIcE7uqwikQuQJWgLB+P8nB8cJDNyx+cp4OHhwM4BeI7OL/e6LvEE3FieFlRxIq5gq1pKQ==}
+  '@sigx/richtext@0.6.2':
+    resolution: {integrity: sha512-vC1l2aeb5L811dcX5fJHAY3P+olyQf9c+KCyx6ipvkYqmI8c+byk17wWDXLPZJhkMn3rTDkHfM4raN5uOK8ZHg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@sigx/reactivity': ^1.0.0
@@ -5619,13 +5619,13 @@ snapshots:
 
   '@sigx/reactivity@1.1.0': {}
 
-  '@sigx/richtext-markdown@0.4.0(@sigx/reactivity@1.1.0)(@sigx/richtext@0.4.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))))(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))':
+  '@sigx/richtext-markdown@0.6.2(@sigx/reactivity@1.1.0)(@sigx/richtext@0.6.2(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))))(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))':
     dependencies:
       '@sigx/reactivity': 1.1.0
-      '@sigx/richtext': 0.4.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))
+      '@sigx/richtext': 0.6.2(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))
       '@sigx/runtime-core': 1.1.0(@sigx/reactivity@1.1.0)
 
-  '@sigx/richtext@0.4.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))':
+  '@sigx/richtext@0.6.2(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0))(@sigx/runtime-dom@1.1.0(@sigx/reactivity@1.1.0)(@sigx/runtime-core@1.1.0(@sigx/reactivity@1.1.0)))':
     dependencies:
       '@sigx/reactivity': 1.1.0
       '@sigx/runtime-core': 1.1.0(@sigx/reactivity@1.1.0)

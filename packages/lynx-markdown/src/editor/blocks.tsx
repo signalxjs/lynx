@@ -21,7 +21,7 @@ import { component, toRaw, useElementLayout, useViewportRect, type Define, type 
 import type { BlockContent, List, ListItem, Table, TableRow } from '@sigx/richtext';
 import { renderBlock, type RenderContext } from '@sigx/richtext';
 import type { EditorBlock, EditorState, InlineSurfaceEvents, CodeSurfaceEvents, Transaction } from '@sigx/richtext/editor';
-import { commands as C, createCodeBridge, createInlineBridge, type BridgeHost } from '@sigx/richtext/editor';
+import { commands as C, createCodeBridge, createInlineBridge, isCrossBlock, toolbarState, type BridgeHost } from '@sigx/richtext/editor';
 import { RichTextInput, type RichTextHandle } from '@sigx/lynx-richtext';
 import { createLynxInlineSurface, type LynxInlineSurface } from './surface/inline-surface.js';
 import { createLynxCodeSurface, type LynxCodeSurface } from './surface/code-surface.js';
@@ -39,6 +39,7 @@ function bridgeHost(view: LynxEditorView): BridgeHost {
         flatOf: editor.flatOf,
         valueOf: editor.valueOf,
         focused: (key) => view.reportFocus(key),
+        storedMarks: () => editor.state.storedMarks,
     };
 }
 
@@ -50,7 +51,7 @@ function attrsOf(node: EditorBlock): Record<string, unknown> {
 
 function rangeOf(state: EditorState, key: string): { start: number; end: number } | null {
     const sel = state.selection;
-    if (!sel || sel.mode !== 'text' || sel.anchor.key !== key) return null;
+    if (!sel || sel.mode !== 'text' || sel.anchor.key !== key || isCrossBlock(sel)) return null;
     return { start: Math.min(sel.anchor.offset, sel.head.offset), end: Math.max(sel.anchor.offset, sel.head.offset) };
 }
 
@@ -136,6 +137,21 @@ export const InlineBlock = component<InlineBlockProps>(({ props, onUnmounted, si
         if (range.end !== range.start) surface.setSelection(range);
     };
 
+    // A mark toggled at the caret (stored marks) goes to the field, which then
+    // types with it. That also covers IME composition, where the bridge leaves
+    // the marks to the field. A field that can't (the web element, an older
+    // native build) types plain, and the bridge pushes the marked text back.
+    let storedMarks = editor.state.storedMarks;
+    const syncTyping = (tr: Transaction, state: EditorState): void => {
+        if (state.storedMarks === storedMarks) return;
+        storedMarks = state.storedMarks;
+        const range = rangeOf(state, key);
+        if (!range || range.start !== range.end) return;
+        // Dropped by moving the caret or by the field's own typing: the field did the same. Dropped by a command: tell it.
+        if (!storedMarks && (!tr.steps.length || (tr.meta.origin === 'surface' && tr.meta.sourceKey === key))) return;
+        surface.setTypingMarks(toolbarState(state, editor.ctx, editor.history).activeMarks);
+    };
+
     const stop = editor.listen((tr, state) => {
         const entry = state.index().get(key);
         if (!entry) return;
@@ -148,6 +164,7 @@ export const InlineBlock = component<InlineBlockProps>(({ props, onUnmounted, si
             }
         }
         syncSelection(tr, state);
+        syncTyping(tr, state);
     });
 
     onUnmounted(() => {

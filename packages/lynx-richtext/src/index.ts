@@ -4,7 +4,7 @@ export { RichTextInput } from './RichTextInput.js';
 export type { RichTextInputProps } from './RichTextInput.js';
 
 export { RichTextMethods } from './methods.js';
-export type { RichTextHandle } from './methods.js';
+export type { RichTextHandle, TypingFormat } from './methods.js';
 
 export { encodeDoc, decodeDoc, docEquals, normalizeDoc, emptyDoc } from './model/codec.js';
 

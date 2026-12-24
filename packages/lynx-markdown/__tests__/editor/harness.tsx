@@ -7,7 +7,7 @@
  */
 import { vi } from 'vitest';
 import { render, waitForUpdate, type TestNode } from '@sigx/lynx-testing';
-import { RichTextMethods, decodeDoc, type RichDoc } from '@sigx/lynx-richtext';
+import { RichTextMethods, decodeDoc, type InlineSpan, type RichDoc } from '@sigx/lynx-richtext';
 import { boundaryKeyFor } from '@sigx/lynx-richtext/web-element';
 import { MarkdownEditor, type MarkdownEditorController, type MarkdownEditorProps } from '../../src/editor/MarkdownEditor';
 
@@ -15,13 +15,19 @@ type Handlers = { _handlers: Map<string, (e: unknown) => unknown> };
 
 const docs = new WeakMap<object, RichDoc>();
 const carets = new WeakMap<object, { start: number; end: number }>();
+/** Formats set at the caret for the text typed next (native's typing attributes); gone when the caret moves. */
+const typing = new Map<object, Set<string>>();
 const focusedNodes = new Set<object>();
+
+/** `false` plays the web element and older native builds, which have no typing formats. */
+export const element = { typingFormats: true };
 
 export const spies = {
     setDocument: vi.spyOn(RichTextMethods, 'setDocument'),
     setSelectionRange: vi.spyOn(RichTextMethods, 'setSelectionRange'),
     focus: vi.spyOn(RichTextMethods, 'focus'),
     blur: vi.spyOn(RichTextMethods, 'blur'),
+    setTypingFormats: vi.spyOn(RichTextMethods, 'setTypingFormats'),
 };
 
 /** Install the fake element behaviour on the spies (call in `beforeEach`). */
@@ -56,6 +62,14 @@ export function installFakeElement(): void {
         focusedNodes.add(node);
         node._handlers.get('bindfocus')?.({ type: 'focus', detail: {} });
     });
+    spies.setTypingFormats.mockClear().mockImplementation((el, formats) => {
+        if (!el || !element.typingFormats) return;
+        const node = el as unknown as TestNode & Handlers;
+        const c = carets.get(node) ?? { start: 0, end: 0 };
+        if (c.start !== c.end) return;
+        typing.set(node, new Set(formats));
+        fireSelection(node, c.start, c.end);
+    });
     spies.blur.mockClear().mockImplementation((el) => {
         if (!el) return;
         const node = el as unknown as TestNode & Handlers;
@@ -64,7 +78,34 @@ export function installFakeElement(): void {
     });
 }
 
+/** The formats the next typed character gets: the ones set, else those before the caret. */
+function formatsAt(node: object, at: number): Set<string> {
+    const doc = docOf(node as TestNode);
+    return typing.get(node) ?? new Set(doc.spans.filter((s) => FORMATS.includes(s.type) && s.start < at && s.end >= at).map((s) => s.type));
+}
+const FORMATS = ['bold', 'italic', 'strike', 'code'];
+
+/** Give `[start, end)` exactly `formats`, merging with touching spans of the same type. */
+function withFormats(spans: InlineSpan[], start: number, end: number, formats: Set<string>): InlineSpan[] {
+    const out = spans.filter((s) => !FORMATS.includes(s.type));
+    for (const type of FORMATS) {
+        const on = new Set<number>();
+        for (const s of spans) if (s.type === type) for (let i = s.start; i < s.end; i++) on.add(i);
+        for (let i = start; i < end; i++) if (formats.has(type)) on.add(i); else on.delete(i);
+        const at = [...on].sort((a, b) => a - b);
+        for (let i = 0; i < at.length; ) {
+            let j = i;
+            while (at[j + 1] === at[j] + 1) j++;
+            out.push({ start: at[i], end: at[j] + 1, type: type as InlineSpan['type'] });
+            i = j + 1;
+        }
+    }
+    return out.sort((a, b) => a.start - b.start);
+}
+
 export function resetFakeElement(): void {
+    element.typingFormats = true;
+    typing.clear();
     for (const spy of Object.values(spies)) spy.mockReset();
     focusedNodes.clear();
 }
@@ -89,7 +130,7 @@ function fireChange(node: TestNode & Handlers, doc: RichDoc, isComposing = false
 function fireSelection(node: TestNode & Handlers, start: number, end: number): void {
     node._handlers.get('bindselection')?.({
         type: 'selection',
-        detail: { start, end, activeFormats: '', activeBlock: 'paragraph', caretX: start * 8, caretY: 6, caretHeight: 18 },
+        detail: { start, end, activeFormats: start === end ? [...formatsAt(node, start)].join(',') : '', activeBlock: 'paragraph', caretX: start * 8, caretY: 6, caretHeight: 18 },
     });
 }
 
@@ -98,15 +139,17 @@ export function tapAt(node: TestNode, start: number, end = start): void {
     const n = node as TestNode & Handlers;
     if (!focusedNodes.has(n)) spies.focus.getMockImplementation()!(n as never);
     carets.set(n, { start, end });
+    typing.delete(n);
     fireSelection(n, start, end);
 }
 
 /** Type text at the field's caret (replacing a selection), as the user would. */
-export function typeIn(node: TestNode, text: string): void {
+export function typeIn(node: TestNode, text: string, composing = false): void {
     const n = node as TestNode & Handlers;
     const doc = docOf(n);
     const c = carets.get(n) ?? { start: doc.text.length, end: doc.text.length };
     const delta = text.length - (c.end - c.start);
+    const formats = formatsAt(n, c.start);
     const next: RichDoc = {
         text: doc.text.slice(0, c.start) + text + doc.text.slice(c.end),
         spans: doc.spans
@@ -115,10 +158,24 @@ export function typeIn(node: TestNode, text: string): void {
         blocks: doc.blocks.map((b, i) => (i === 0 ? { ...b, end: b.end + delta } : b)),
         v: doc.v + 1,
     };
+    if (typing.has(n)) next.spans = withFormats(next.spans, c.start, c.start + text.length, formats);
     docs.set(n, next);
     carets.set(n, { start: c.start + text.length, end: c.start + text.length });
-    fireChange(n, next);
+    fireChange(n, next, composing);
     fireSelection(n, c.start + text.length, c.start + text.length);
+}
+
+/** Compose a word the way an Android keyboard does: every update replaces the run so far, then it is committed. */
+export function composeIn(node: TestNode, updates: string[]): void {
+    const n = node as TestNode & Handlers;
+    const at = (carets.get(n) ?? { start: docOf(n).text.length }).start;
+    let shown = '';
+    for (const u of updates) {
+        carets.set(n, { start: at, end: at + shown.length });
+        typeIn(n, u, true);
+        shown = u;
+    }
+    fireChange(n, docOf(n), false);
 }
 
 /** Press a key: a boundary key per the element's table is reported, an in-block delete is performed. */
