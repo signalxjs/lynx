@@ -13,11 +13,11 @@
  * side streams the bytes from the URI straight into the multipart body
  * (URLSession upload task on iOS, OkHttp RequestBody on Android).
  */
-import { isFileHandle, type FileHandleLike, type FormDataEntryValueLike } from './file-handle.js';
+import { isFileHandle, type BlobLike, type FileHandleLike, type FormDataEntryValueLike } from './file-handle.js';
 import type { NativeBody, NativeMultipartPart } from './types.js';
 
 export { isFileHandle };
-export type { FileHandleLike, FormDataEntryValueLike };
+export type { BlobLike, FileHandleLike, FormDataEntryValueLike };
 
 interface Entry {
     name: string;
@@ -25,11 +25,11 @@ interface Entry {
     filename?: string;
 }
 
-function assertValidValue(method: string, value: unknown): void {
+function assertValidValue(method: string, value: unknown): asserts value is FormDataEntryValueLike {
     if (typeof value !== 'string' && !isFileHandle(value)) {
         throw new TypeError(
             `[@sigx/lynx-http] FormData.${method} failed: value must be a string or a file handle ` +
-            'with a `uri` (e.g. a FilePicker/ImagePicker asset or { uri, name, type })',
+            'with a `uri` (e.g. a FilePicker/ImagePicker asset or { uri, name, type }); a Blob works on the web only',
         );
     }
 }
@@ -37,12 +37,20 @@ function assertValidValue(method: string, value: unknown): void {
 export class FormData {
     private entries_: Entry[] = [];
 
-    append(name: string, value: FormDataEntryValueLike, filename?: string): void {
+    /**
+     * Add an entry. On a device a file is a handle with a `uri`. On the web it is a
+     * `Blob` or `File`, which works there only: on a device it throws a `TypeError`.
+     */
+    append(name: string, value: FormDataEntryValueLike | BlobLike, filename?: string): void {
         assertValidValue('append', value);
         this.entries_.push({ name: String(name), value, filename });
     }
 
-    set(name: string, value: FormDataEntryValueLike, filename?: string): void {
+    /**
+     * Replace every entry of this name. On a device a file is a handle with a `uri`. On the web it is a
+     * `Blob` or `File`, which works there only: on a device it throws a `TypeError`.
+     */
+    set(name: string, value: FormDataEntryValueLike | BlobLike, filename?: string): void {
         assertValidValue('set', value);
         const key = String(name);
         const idx = this.entries_.findIndex((e) => e.name === key);

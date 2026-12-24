@@ -12,7 +12,7 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 ### Fixed
 
-- **`fetch` works in web builds** ([#1365](https://github.com/signalxjs/lynx/issues/1365), [#1371](https://github.com/signalxjs/lynx/issues/1371)). Importing `@sigx/lynx` replaced the browser's `fetch`, `Headers`, `FormData` and `Response` with the ones for the native `Http` module, which a web build doesn't have, so every request was rejected. On the web all four are now the browser's own, as globals and when imported from `@sigx/lynx` or `@sigx/lynx-http`, and `isHttpAvailable()` is `true`. If your web app kept a reference to the browser's `fetch` as a workaround, you can drop it. Requests follow the browser's rules: a server on another origin must allow yours (CORS), files go into a `FormData` as a `Blob`, not as `{ uri }`, and `onUploadProgress` is ignored. iOS and Android don't change.
+- **`fetch` works in web builds** ([#1365](https://github.com/signalxjs/lynx/issues/1365), [#1371](https://github.com/signalxjs/lynx/issues/1371)). Importing `@sigx/lynx` replaced the browser's `fetch`, `Headers`, `FormData` and `Response` with the ones for the native `Http` module, which a web build doesn't have, so every request was rejected. On the web all four are now the browser's own, as globals and when imported from `@sigx/lynx` or `@sigx/lynx-http`, and `isHttpAvailable()` is `true`. If your web app kept a reference to the browser's `fetch` as a workaround, you can drop it. Requests follow the browser's rules: a server on another origin must allow yours (CORS), files go into a `FormData` as a `Blob`, not as `{ uri }` (the types accept both; on a device a `Blob` throws), and `onUploadProgress` is ignored. iOS and Android don't change.
 
 ### Changed
 

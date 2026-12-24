@@ -26,6 +26,7 @@ import * as http from '../src/index';
 import { FormData, Headers, Response, fetch, isFileHandle } from '../src/index';
 import type {
     FileHandleLike,
+    BlobLike,
     FormDataEntryValueLike,
     HeadersInitLike,
     RequestInitLike,
@@ -104,11 +105,12 @@ describe('public types', () => {
 
     it('pins the FormData entry contract and its guard', () => {
         // Multipart upload is the package's headline feature: entries are
-        // strings or file handles (never Blob — Lynx has no Blob), and
+        // strings or file handles (Lynx has no Blob; append and set take one
+        // for the web, where the browser's own FormData needs it), and
         // `isFileHandle` is the narrowing consumers use to tell them apart.
         expectTypeOf<FormDataEntryValueLike>().toEqualTypeOf<string | FileHandleLike>();
         expectTypeOf<FormData['append']>().toEqualTypeOf<
-            (name: string, value: FormDataEntryValueLike, filename?: string) => void
+            (name: string, value: FormDataEntryValueLike | BlobLike, filename?: string) => void
         >();
         expectTypeOf(isFileHandle).toEqualTypeOf<(value: unknown) => value is FileHandleLike>();
     });
