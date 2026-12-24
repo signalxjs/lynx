@@ -17,9 +17,8 @@
  *    `FormData`/`Response` has to keep compiling unchanged, and the
  *    availability probe has to stay synchronous (C2).
  *
- * Note: this package has no `.web.ts` sibling — on web the host browser's own
- * `fetch` stays in place (the barrel only gap-fills off-Lynx) — so there is no
- * web-parity block (D7.1b) to assert.
+ * The web build uses the browser's fetch stack through four `.web.ts` siblings;
+ * the last block holds them to the same exports (D7.1b).
  */
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
@@ -27,6 +26,7 @@ import * as http from '../src/index';
 import { FormData, Headers, Response, fetch, isFileHandle } from '../src/index';
 import type {
     FileHandleLike,
+    BlobLike,
     FormDataEntryValueLike,
     HeadersInitLike,
     RequestInitLike,
@@ -105,12 +105,42 @@ describe('public types', () => {
 
     it('pins the FormData entry contract and its guard', () => {
         // Multipart upload is the package's headline feature: entries are
-        // strings or file handles (never Blob — Lynx has no Blob), and
+        // strings or file handles (Lynx has no Blob; append and set take one
+        // for the web, where the browser's own FormData needs it), and
         // `isFileHandle` is the narrowing consumers use to tell them apart.
         expectTypeOf<FormDataEntryValueLike>().toEqualTypeOf<string | FileHandleLike>();
         expectTypeOf<FormData['append']>().toEqualTypeOf<
-            (name: string, value: FormDataEntryValueLike, filename?: string) => void
+            (name: string, value: FormDataEntryValueLike | BlobLike, filename?: string) => void
         >();
         expectTypeOf(isFileHandle).toEqualTypeOf<(value: unknown) => value is FileHandleLike>();
+    });
+});
+
+describe('web implementation (D7.1b)', () => {
+    // The plugin swaps these in one by one, so each has to have what the
+    // entry takes from its native twin.
+    it('exports what index.ts imports from each file', async () => {
+        const fetchWeb = await import('../src/fetch.web');
+        const headersWeb = await import('../src/headers.web');
+        const formDataWeb = await import('../src/form-data.web');
+        const responseWeb = await import('../src/response.web');
+        const names = [fetchWeb, headersWeb, formDataWeb, responseWeb].flatMap((m) => Object.keys(m));
+        // `TextDecoder` is the shim of codec.ts, the same on both.
+        expect([...names, 'TextDecoder'].sort()).toEqual(Object.keys(http).sort());
+    });
+
+    it('is the browser stack, all four of one kind', async () => {
+        const { Headers: H } = await import('../src/headers.web');
+        const { FormData: F } = await import('../src/form-data.web');
+        const { Response: R } = await import('../src/response.web');
+        const web = await import('../src/fetch.web');
+        expect(H).toBe(globalThis.Headers);
+        expect(F).toBe(globalThis.FormData);
+        expect(R).toBe(globalThis.Response);
+        expect(web.isHttpAvailable()).toBe(true);
+        // Bound: a namespace call must not lose the global `this`.
+        const res = await web.fetch('data:text/plain,hi');
+        expect(res).toBeInstanceOf(globalThis.Response);
+        expect(await res.text()).toBe('hi');
     });
 });

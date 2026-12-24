@@ -28,6 +28,7 @@ export type {
     BodyInitLike,
     AbortSignalLike,
     HeadersInitLike,
+    BlobLike,
     FileHandleLike,
     FormDataEntryValueLike,
 } from '@sigx/lynx-http';
