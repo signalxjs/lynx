@@ -10,6 +10,10 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 - **`@sigx/lynx-zero`: slider marks have a state.** A mark on the filled span, ends included, is `active`; the others are `inactive`. A skin can colour the two apart. The daisyUI skin draws them alike on lynx.
 - **`@sigx/lynx-plugin`: `workletScopes` option** ([#1343](https://github.com/signalxjs/lynx/issues/1343)). The main-thread loader followed only relative and `@sigx/*` imports, so worklets in a workspace package under another scope (for example `@acme/mobile` wrapping `@sigx/lynx-zero` components) were never registered on the main thread, and the build failed the worklet guard. `pluginSigxLynx({ workletScopes: ['@acme'] })` makes the main-thread bundle follow imports under those scopes too. An entry that isn't a valid npm scope fails the build.
 
+### Fixed
+
+- **`fetch` works in web builds** ([#1365](https://github.com/signalxjs/lynx/issues/1365), [#1371](https://github.com/signalxjs/lynx/issues/1371)). Importing `@sigx/lynx` replaced the browser's `fetch`, `Headers`, `FormData` and `Response` with the ones for the native `Http` module, which a web build doesn't have, so every request was rejected. On the web all four are now the browser's own, as globals and when imported from `@sigx/lynx` or `@sigx/lynx-http`, and `isHttpAvailable()` is `true`. If your web app kept a reference to the browser's `fetch` as a workaround, you can drop it. Requests follow the browser's rules: a server on another origin must allow yours (CORS), files go into a `FormData` as a `Blob`, not as `{ uri }` (the types accept both; on a device a `Blob` throws), and `onUploadProgress` is ignored. iOS and Android don't change.
+
 ### Changed
 
 - **`@sigx/zero` and `@sigx/zero-daisyui` pinned to 0.18.0.** The class grammar stays at version 2. In the daisyUI skin the table no longer sets `text-align` itself (a column's `align` works as before), slider thumbs and marks are stacked above the filled span, and every colour role has a new token `--color-<role>-soft-content`, equal to the role's colour.
