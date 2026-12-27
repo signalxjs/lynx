@@ -4,6 +4,10 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 ## [Unreleased]
 
+### Fixed
+
+- **`fetch` works in web builds** ([#1365](https://github.com/signalxjs/lynx/issues/1365)). Importing `@sigx/lynx` replaced the browser's `fetch`, `Headers`, `FormData` and `Response` with the ones for the native `Http` module, which a web build doesn't have, so every request through the global `fetch` was rejected. All four now stay the browser's. If your web app kept a reference to the browser's `fetch` as a workaround, you can drop it. Requests now follow the browser's rules: a server on another origin must allow yours (CORS), and files go into a `FormData` as a `Blob`, not as `{ uri }`. `fetch` imported from `@sigx/lynx` or `@sigx/lynx-http` is still for native apps only. iOS and Android don't change.
+
 ## [0.36.0] - 2026-12-23
 
 ### Check when upgrading
