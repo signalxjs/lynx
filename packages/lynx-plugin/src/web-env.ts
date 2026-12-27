@@ -23,3 +23,27 @@ export function ensureWebEnvironments<T extends { environments?: Record<string, 
   if (Object.keys(patch).length === 0) return config;
   return merge(config, { environments: patch });
 }
+
+interface AssetPrefixConfig {
+  output?: { assetPrefix?: unknown };
+  environments?: Record<string, { output?: { assetPrefix?: unknown } } | undefined>;
+}
+
+/**
+ * Where the web page serves the app's own files (`SIGX_WEB_ASSET_PREFIX`, for
+ * example `/app/`), as the `assetPrefix` of the `web` environment only
+ * (signalxjs/lynx#1368). `sigx run:web` and `sigx build:web` set the variable;
+ * the native environments keep `/`, which their fetchers rely on. A prefix the
+ * user configured, for all environments or for `web`, wins.
+ */
+export function withWebAssetPrefix<T extends object>(
+  config: T,
+  userConfig: AssetPrefixConfig,
+  prefix: string | undefined,
+  merge: (a: T, b: { environments: { web: { output: { assetPrefix: string } } } }) => T,
+): T {
+  if (!prefix) return config;
+  if (userConfig.output?.assetPrefix != null) return config;
+  if (userConfig.environments?.['web']?.output?.assetPrefix != null) return config;
+  return merge(config, { environments: { web: { output: { assetPrefix: prefix } } } });
+}

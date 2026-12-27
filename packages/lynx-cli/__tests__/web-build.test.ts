@@ -8,8 +8,19 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { hostHtml, normalizeBasePath } from '../src/web-server.js';
+import { hostHtml, normalizeBasePath, webBuildEnv } from '../src/web-server.js';
 import { expectedExportManifest, verifyExport } from '../src/web-build.js';
+
+describe('webBuildEnv (#1368)', () => {
+  it('puts the assets where the host page loads the bundle from', () => {
+    for (const base of [undefined, '/', 'sub', '/sub/', '/a/b']) {
+      const prefix = webBuildEnv(base)['SIGX_WEB_ASSET_PREFIX'];
+      expect(hostHtml('app', 'main.web.bundle', { base })).toContain(`url="${prefix}main.web.bundle"`);
+    }
+    expect(webBuildEnv()).toEqual({ SIGX_WEB_ENV: '1', SIGX_WEB_ASSET_PREFIX: '/app/' });
+    expect(webBuildEnv('sub')['SIGX_WEB_ASSET_PREFIX']).toBe('/sub/app/');
+  });
+});
 
 describe('normalizeBasePath', () => {
   it('normalizes to /segment/…/ form', () => {
