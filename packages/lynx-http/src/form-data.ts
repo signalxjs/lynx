@@ -13,29 +13,11 @@
  * side streams the bytes from the URI straight into the multipart body
  * (URLSession upload task on iOS, OkHttp RequestBody on Android).
  */
+import { isFileHandle, type BlobLike, type FileHandleLike, type FormDataEntryValueLike } from './file-handle.js';
 import type { NativeBody, NativeMultipartPart } from './types.js';
 
-export interface FileHandleLike {
-    /** `file://` or (Android) `content://` URI of the file to upload. */
-    uri: string;
-    /** File name for the `Content-Disposition` filename. */
-    name?: string;
-    /** MIME type — picker-asset spelling. */
-    mimeType?: string;
-    /** MIME type — React Native convention spelling. */
-    type?: string;
-    /** Size in bytes (informational; not sent on the wire). */
-    size?: number;
-}
-
-export type FormDataEntryValueLike = string | FileHandleLike;
-
-export function isFileHandle(value: unknown): value is FileHandleLike {
-    return typeof value === 'object'
-        && value !== null
-        && typeof (value as FileHandleLike).uri === 'string'
-        && (value as FileHandleLike).uri.length > 0;
-}
+export { isFileHandle };
+export type { BlobLike, FileHandleLike, FormDataEntryValueLike };
 
 interface Entry {
     name: string;
@@ -43,11 +25,11 @@ interface Entry {
     filename?: string;
 }
 
-function assertValidValue(method: string, value: unknown): void {
+function assertValidValue(method: string, value: unknown): asserts value is FormDataEntryValueLike {
     if (typeof value !== 'string' && !isFileHandle(value)) {
         throw new TypeError(
             `[@sigx/lynx-http] FormData.${method} failed: value must be a string or a file handle ` +
-            'with a `uri` (e.g. a FilePicker/ImagePicker asset or { uri, name, type })',
+            'with a `uri` (e.g. a FilePicker/ImagePicker asset or { uri, name, type }); a Blob works on the web only',
         );
     }
 }
@@ -55,12 +37,20 @@ function assertValidValue(method: string, value: unknown): void {
 export class FormData {
     private entries_: Entry[] = [];
 
-    append(name: string, value: FormDataEntryValueLike, filename?: string): void {
+    /**
+     * Add an entry. On a device a file is a handle with a `uri`. On the web it is a
+     * `Blob` or `File`, which works there only: on a device it throws a `TypeError`.
+     */
+    append(name: string, value: FormDataEntryValueLike | BlobLike, filename?: string): void {
         assertValidValue('append', value);
         this.entries_.push({ name: String(name), value, filename });
     }
 
-    set(name: string, value: FormDataEntryValueLike, filename?: string): void {
+    /**
+     * Replace every entry of this name. On a device a file is a handle with a `uri`. On the web it is a
+     * `Blob` or `File`, which works there only: on a device it throws a `TypeError`.
+     */
+    set(name: string, value: FormDataEntryValueLike | BlobLike, filename?: string): void {
         assertValidValue('set', value);
         const key = String(name);
         const idx = this.entries_.findIndex((e) => e.name === key);

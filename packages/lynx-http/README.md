@@ -35,9 +35,14 @@ Multipart uploads stream file bytes natively (without crossing the JS bridge), a
 
 ## Web
 
-**Unsupported on web — and unnecessary there.** The native `Http` module isn't registered in a `sigx run:web` build (no `.web.ts` shim, no `sigx.http.*` handler in `@sigx/lynx-web-host`), so `isHttpAvailable()` is `false` and this package's `fetch()` rejects with the "module not available" error. The browser already gives the app worker a WHATWG `fetch` / `Headers` / `FormData` / `Response`, which is why `@sigx/lynx-plugin` installs the bare-`fetch` `ProvidePlugin` alias on the Lynx bundle only.
+On the web this package is the browser's own `fetch`, `Headers`, `FormData` and `Response`. That holds for the imports and for the globals, which it leaves alone. The native code is not in the web bundle. `isHttpAvailable()` is `true`.
 
-There is a sharp edge, though. This package's import-time global install keys on the presence of `NativeModules` — which `@lynx-js/web-core`'s worker also injects — so it fires on web too: importing `@sigx/lynx` (whose entry imports this package for the side effect) replaces `globalThis.fetch` / `Headers` / `FormData` / `Response` with the native-backed ones on a web build, and a bare `fetch(...)` resolves to those, **including inside a `.web.ts` sibling or a `__WEB__` branch** (the `ProvidePlugin` alias is Lynx-only, so a bare `fetch` there is just the global). Nothing in the repo swaps them back, so web code that must do HTTP has to hold a reference to the browser's implementation obtained before `@sigx/lynx` is first imported.
+What differs from native:
+
+- **Cross-origin requests** follow the browser's rules: the server must allow your page (CORS).
+- **Files** go into a `FormData` as a `Blob`. The browser turns a `{ uri }` handle into the text `[object Object]` without an error. For a picked file, use `form.append('file', await (await globalThis.fetch(asset.uri)).blob(), asset.name)`. (`globalThis.fetch` is the same function, but TypeScript knows `blob()` there. The imported `Response` has the types of the native one.) On a device a `Blob` throws a `TypeError`.
+- **`onUploadProgress`** is ignored.
+- **`Response.body`** is a standard `ReadableStream`.
 
 ## License
 

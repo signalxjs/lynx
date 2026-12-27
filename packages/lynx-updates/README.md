@@ -228,10 +228,9 @@ degrades instead of crashing — but "degrades" is not "no-ops":
 - `Updates.getCurrentlyRunning()` resolves the inert embedded snapshot
   (`updateId: null`, `isEmbedded: true`, `runtimeVersion: 'unknown'`).
 - `checkForUpdate()` isn't gated on the native module and still calls your
-  provider — but the built-in `{ url }` provider reads `globalThis.fetch`,
-  which on a web build `@sigx/lynx-http`'s import-time install has already
-  replaced with the native-backed `fetch`, so the check fails there too unless
-  you inject your own `fetchImpl`.
+  provider. The built-in `{ url }` provider uses `globalThis.fetch`, on the web
+  the browser's own, so the manifest's server must allow the page's origin
+  (CORS).
 - The install path is where `native-unavailable` actually appears: `download()`
   rejects `runtime-mismatch` first when the manifest doesn't target this
   build's baked runtime version, and `native-unavailable` when it does.

@@ -29,6 +29,7 @@ import {
   normalizeBasePath,
   resolveWebAssets,
   resolveWebElements,
+  webBuildEnv,
 } from './web-server.js';
 
 /** Is `child` inside (or equal to) `parent`? Path-segment aware. */
@@ -146,7 +147,7 @@ export async function buildWeb(ctx: BuildWebCtx): Promise<void> {
   const child: ChildProcess = spawnCommand('npx', ['rspeedy', 'build', '--environment', 'web'], {
     cwd,
     stdio: 'inherit',
-    env: { ...process.env, SIGX_WEB_ENV: '1' },
+    env: { ...process.env, ...webBuildEnv(base) },
   });
   // One-shot build: wait for the CHILD to exit, not for a bundle to appear —
   // a stale bundle from a previous build looks "stable" while rspeedy's clean

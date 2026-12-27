@@ -43,6 +43,14 @@ describe('FormData — entry API', () => {
             .toThrow(/^\[@sigx\/lynx-http\] FormData\.set failed: /);
     });
 
+    it('a Blob throws on a device, and the message says where it works', () => {
+        const f = new FormData();
+        const blob = new Blob(['x'], { type: 'text/plain' });
+        expect(() => f.append('file', blob, 'x.txt')).toThrow(/^\[@sigx\/lynx-http\] FormData\.append failed: .*a Blob works on the web only$/);
+        expect(() => f.set('file', blob)).toThrow(TypeError);
+        expect(f.has('file')).toBe(false);
+    });
+
     it('isFileHandle detects picker assets and RN-style objects', () => {
         expect(isFileHandle({ uri: 'file:///x', name: 'x', mimeType: 'a/b', size: 1 })).toBe(true);
         expect(isFileHandle({ uri: 'content://doc/1', name: 'x', type: 'a/b' })).toBe(true);
