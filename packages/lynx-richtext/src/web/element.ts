@@ -571,8 +571,11 @@ function pointInBlock(block: HTMLElement, target: number): DomPoint {
     return false;
   };
   for (const c of Array.from(block.childNodes)) if (visit(c)) break;
-  if (!point) point = { node: block, offset: block.childNodes.length };
-  return point;
+  if (point) return point;
+  // The end of the line, but before the <br> that keeps an empty one open:
+  // from behind it, Chromium starts a composition over after its first letter.
+  const filler = block.lastChild?.nodeName === 'BR' ? 1 : 0;
+  return { node: block, offset: block.childNodes.length - filler };
 }
 
 function indexOfChild(el: Node): number {

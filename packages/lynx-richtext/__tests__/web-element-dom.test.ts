@@ -115,6 +115,33 @@ describe('offset ↔ DOM point mapping', () => {
   });
 });
 
+describe('the caret in a line that ends in a filler <br> (#1364)', () => {
+  // Behind the <br>, Chromium starts a composition over after its first letter: "hey" became "hhey".
+  it('lands before it in an empty document, an empty line and an empty heading', () => {
+    const root = makeRoot();
+    for (const [doc, at, line] of [
+      [{ text: '', spans: [], blocks: [], v: 0 }, 0, 0],
+      [{ text: 'a\n', spans: [], blocks: [], v: 0 }, 2, 1],
+      [{ text: '', spans: [], blocks: [{ start: 0, end: 0, type: 'heading', level: 1 }], v: 0 }, 0, 0],
+    ] as [RichDoc, number, number][]) {
+      renderDoc(root, doc, { doc: document });
+      const p = offsetToPoint(root, at);
+      expect(p.node).toBe(root.children[line]);
+      expect(p.offset).toBe(0);
+      expect(root.children[line].childNodes[p.offset].nodeName).toBe('BR');
+      expect(pointToOffset(root, p.node, p.offset)).toBe(at);
+    }
+  });
+
+  it('lands between a chip and a <br> the browser left behind it', () => {
+    const root = makeRoot();
+    renderDoc(root, { text: OBJ, spans: [{ start: 0, end: 1, type: 'mention', attrs: { id: 'x', label: 'X' } }], blocks: [], v: 0 }, { doc: document });
+    root.children[0].appendChild(document.createElement('br'));
+    const p = offsetToPoint(root, 1);
+    expect(root.children[0].childNodes[p.offset].nodeName).toBe('BR');
+  });
+});
+
 describe('SigxRichTextElement', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
