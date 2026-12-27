@@ -51,7 +51,8 @@ export interface RequestInitLike {
     /**
      * Non-standard: upload progress for multipart/binary bodies. Fired
      * from native `progress` events (`didSendBodyData` / a counting
-     * RequestBody) — handy for chat attachment UIs.
+     * RequestBody) — handy for chat attachment UIs. Native only: the
+     * browser's `fetch` on the web ignores it.
      */
     onUploadProgress?: (loaded: number, total: number) => void;
 }

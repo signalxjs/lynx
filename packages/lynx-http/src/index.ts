@@ -26,7 +26,7 @@ export type { RequestInitLike, BodyInitLike, AbortSignalLike } from './fetch.js'
 export { Headers } from './headers.js';
 export type { HeadersInitLike } from './headers.js';
 export { FormData, isFileHandle } from './form-data.js';
-export type { FileHandleLike, FormDataEntryValueLike } from './form-data.js';
+export type { BlobLike, FileHandleLike, FormDataEntryValueLike } from './form-data.js';
 export { Response, BodyStream } from './response.js';
 export { SigxTextDecoder as TextDecoder };
 export type {

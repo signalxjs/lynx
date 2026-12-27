@@ -64,7 +64,7 @@ This package is the framework entry point. For the full list of native modules, 
 
 Supported as a build target. The framework itself contributes no native code (its `signalx-module.json` only marks the package for the autolink walk), so `sigx run:web` / `sigx build:web` build the same app for upstream `@lynx-js/web-core`: background code in a Web Worker, main-thread code in a hidden iframe, behind a host page wired to the `@sigx/lynx-web-host` bridge. There `Platform.OS` is `'web'`, the build-time `__WEB__` / `__NATIVE__` defines fold per environment, and a `Foo.web.tsx` sibling wins over `Foo.tsx`. That same file-extension swap is how each native module ships web support, so check the **Web** section of a module's own README before assuming it works in the browser — a module with no web shim and no handler in the page bridge isn't registered at all there.
 
-**For HTTP, call the global `fetch(...)` on the web, don't import it from here.** The `fetch` / `Headers` / `FormData` / `Response` re-exported here come from `@sigx/lynx-http` and need its native `Http` module, so on the web the imported `fetch()` rejects with the "module not available" error. The globals stay the browser's own there, so a bare `fetch(...)` works on every platform: in the Lynx bundle, `@sigx/lynx-plugin` points it at the sigx one. See the **Web** section of the `@sigx/lynx-http` README.
+**HTTP uses the browser's own stack.** On the web, `fetch`, `Headers`, `FormData` and `Response` are the browser's, whether you import them from here or call the globals. See the **Web** section of the `@sigx/lynx-http` README for what differs from native.
 
 ## License
 
