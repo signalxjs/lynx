@@ -4,15 +4,25 @@ All notable changes to this repository are documented here. All `@sigx/lynx-*` p
 
 ## [Unreleased]
 
+### Fixed
+
+- **`fetch` works in web builds** ([#1365](https://github.com/signalxjs/lynx/issues/1365)). Importing `@sigx/lynx` replaced the browser's `fetch`, `Headers`, `FormData` and `Response` with the ones for the native `Http` module, which a web build doesn't have, so every request through the global `fetch` was rejected. All four now stay the browser's. If your web app kept a reference to the browser's `fetch` as a workaround, you can drop it. Requests now follow the browser's rules: a server on another origin must allow yours (CORS), and files go into a `FormData` as a `Blob`, not as `{ uri }`. `fetch` imported from `@sigx/lynx` or `@sigx/lynx-http` is still for native apps only. iOS and Android don't change.
+- **Web builds load lazy `import()` chunks** ([#1368](https://github.com/signalxjs/lynx/issues/1368)). `sigx build:web` and `sigx run:web` serve the app's files under `/app/`, but the bundle asked for its chunks at `/static/`, so an `import()` stayed pending. The keyboard height and the recent emojis, for example, were not remembered on the web. It also works with `build:web --base`. An `output.assetPrefix` in your `lynx.config.ts` still wins, and native builds don't change.
+
+## [0.36.0] - 2026-12-23
+
+### Check when upgrading
+
+- **Tailwind 4 next to `@sigx/lynx-daisyui`, `@sigx/lynx-heroui` or `@sigx/lynx-zero-legacy`**: go back to `tailwindcss@3`, or npm reports a peer conflict. Version 4 never worked in a Lynx app.
+- **SignalX core pinned to 1.0 in your app**: allow 1.1. The Lynx packages now depend on `^1.1.0`, and an app needs a single copy of core.
+- **`@sigx/lynx-cli` on a platform without a prebuilt `sharp` binary**: sharp 0.35 no longer builds itself on install. Use its WebAssembly build or build it from source.
+- **Your own CSS that relied on the daisyUI skin's table setting `text-align`**: set it yourself. A column's `align` works as before.
+
 ### Added
 
 - **`@sigx/lynx-zero`: domain flags** ([#1329](https://github.com/signalxjs/lynx/issues/1329)). A component with its own anatomy can declare flags of its domain, for example `domainFlags: ['unread']` on a mail row. `partBag(anatomy, part, { domainFlags: { unread: true } })` stamps the `zx-f-x-unread` class and `data-x-unread`, which is what zero-kit compiles a recipe's `x-unread` state to. `ForceStates` forces one by its key (`{ 'x-unread': true }`), and `expectClassGrammar` checks it. Also exported from zero's contract: `DOMAIN_FLAG_PREFIX`, `domainFlagKey` and `domainFlagAttrs`.
 - **`@sigx/lynx-zero`: slider marks have a state.** A mark on the filled span, ends included, is `active`; the others are `inactive`. A skin can colour the two apart. The daisyUI skin draws them alike on lynx.
 - **`@sigx/lynx-plugin`: `workletScopes` option** ([#1343](https://github.com/signalxjs/lynx/issues/1343)). The main-thread loader followed only relative and `@sigx/*` imports, so worklets in a workspace package under another scope (for example `@acme/mobile` wrapping `@sigx/lynx-zero` components) were never registered on the main thread, and the build failed the worklet guard. `pluginSigxLynx({ workletScopes: ['@acme'] })` makes the main-thread bundle follow imports under those scopes too. An entry that isn't a valid npm scope fails the build.
-
-### Fixed
-
-- **Web builds load lazy `import()` chunks** ([#1368](https://github.com/signalxjs/lynx/issues/1368)). `sigx build:web` and `sigx run:web` serve the app's files under `/app/`, but the bundle asked for its chunks at `/static/`, so an `import()` stayed pending. The keyboard height and the recent emojis, for example, were not remembered on the web. It also works with `build:web --base`. An `output.assetPrefix` in your `lynx.config.ts` still wins, and native builds don't change.
 
 ### Changed
 
