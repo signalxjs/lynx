@@ -63,7 +63,7 @@
         "@sigx/lynx-storage": "workspace:^",
         "@sigx/lynx-testing": "workspace:^",
         "@types/node": "^26.6.12",
-        "emojibase-data": "^17.0.0",
+        "emojibase-data": "^18.0.0",
         "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
