@@ -39,7 +39,7 @@
         "@sigx/lynx": "workspace:^",
         "@sigx/lynx-icons": "workspace:^",
         "@types/node": "^26.6.12",
-        "lucide": "^1.95.0",
+        "lucide": "^1.96.0",
         "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
