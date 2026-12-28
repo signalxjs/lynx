@@ -29,7 +29,7 @@
         "@sigx/zero": "catalog:",
         "@sigx/zero-daisyui": "catalog:",
         "culori": "^4.0.2",
-        "typescript": "^7.0.2"
+        "typescript": "^7.1.2"
     },
     "publishConfig": {
         "access": "public"

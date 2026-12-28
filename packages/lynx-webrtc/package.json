@@ -30,7 +30,7 @@
         "@sigx/lynx-permissions": "workspace:^"
     },
     "devDependencies": {
-        "typescript": "^7.0.2",
+        "typescript": "^7.1.2",
         "vitest": "^4.1.12"
     },
     "author": "Andreas Ekdahl",

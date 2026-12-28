@@ -95,7 +95,7 @@
         "@sigx/lynx-markdown": "workspace:^",
         "@sigx/lynx-navigation": "workspace:^",
         "tailwindcss": "^3.4.0",
-        "typescript": "^7.0.2",
+        "typescript": "^7.1.2",
         "@sigx/lynx-sheet": "workspace:^"
     },
     "publishConfig": {

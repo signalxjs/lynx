@@ -44,7 +44,7 @@
         "directory": "packages/lynx-core"
     },
     "devDependencies": {
-        "typescript": "^7.0.2"
+        "typescript": "^7.1.2"
     },
     "homepage": "https://sigx.dev/lynx/modules/core/overview/",
     "bugs": {

@@ -48,7 +48,7 @@
         "@sigx/lynx-core": "workspace:^",
         "@sigx/lynx-navigation": "workspace:^",
         "@sigx/lynx-testing": "workspace:^",
-        "typescript": "^7.0.2"
+        "typescript": "^7.1.2"
     },
     "publishConfig": {
         "access": "public"
