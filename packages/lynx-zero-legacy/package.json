@@ -71,7 +71,7 @@
     "devDependencies": {
         "@sigx/lynx-navigation": "workspace:^",
         "@sigx/lynx-testing": "workspace:^",
-        "tailwindcss": "^3.4.0",
+        "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2"
     },
     "repository": {

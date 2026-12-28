@@ -94,7 +94,7 @@
         "@sigx/lynx-emoji": "workspace:^",
         "@sigx/lynx-markdown": "workspace:^",
         "@sigx/lynx-navigation": "workspace:^",
-        "tailwindcss": "^3.4.0",
+        "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",
         "@sigx/lynx-sheet": "workspace:^"
     },
