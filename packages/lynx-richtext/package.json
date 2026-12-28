@@ -42,7 +42,7 @@
     "devDependencies": {
         "@sigx/lynx": "workspace:^",
         "@sigx/lynx-testing": "workspace:^",
-        "happy-dom": "^20.14.6",
+        "happy-dom": "^21.0.4",
         "typescript": "^7.0.2"
     },
     "author": "Andreas Ekdahl",
